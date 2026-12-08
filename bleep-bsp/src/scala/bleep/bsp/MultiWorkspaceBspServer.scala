@@ -2696,8 +2696,9 @@ class MultiWorkspaceBspServer(
                 // machine-wide governor bounds how many forks run at once. Either way maxConcurrentSuites raises the ceiling.
                 val suiteParallelism: Option[Int] =
                   discoverProject.testFork.getOrElse(model.TestForkMode.PerProject) match {
-                    case model.TestForkMode.PerProject => Some(discoverProject.maxConcurrentSuites.getOrElse(1))
-                    case model.TestForkMode.PerSuite   => discoverProject.maxConcurrentSuites
+                    case model.TestForkMode.PerProject           => Some(discoverProject.maxConcurrentSuites.getOrElse(1))
+                    case model.TestForkMode.PerProjectConcurrent => Some(discoverProject.maxConcurrentSuites.getOrElse(1))
+                    case model.TestForkMode.PerSuite             => discoverProject.maxConcurrentSuites
                   }
                 val tagFiltered =
                   if (!tagsActive) regexFiltered
@@ -2717,31 +2718,45 @@ class MultiWorkspaceBspServer(
                 //     shared JVM are unsafe (shared statics, unattributable async output). Concurrency for sbt suites is `testFork: per-suite` — a fork each,
                 //     OS-isolated. `maxConcurrentSuites` has no effect on sbt suites here; we warn if a project set it with no JUnit suites to apply it to.
                 // PlatformRunner (JS/Native) suites are never batched here — they run through their platform's own runner.
-                val batchGroups: List[(List[(String, bleep.testing.FrameworkSelection)], Int)] =
+                val batchGroups: List[TaskDag.BatchGroup] =
                   discoverProject.testFork.getOrElse(model.TestForkMode.PerProject) match {
-                    case model.TestForkMode.PerProject =>
+                    case mode @ (model.TestForkMode.PerProject | model.TestForkMode.PerProjectConcurrent) =>
                       val userParallelism = discoverProject.maxConcurrentSuites
                       val junit = tagFiltered.filter(_._2.isInstanceOf[bleep.testing.FrameworkSelection.JUnitPlatform]).toList
                       val junitGroup =
                         if (junit.isEmpty) Nil
-                        else List((junit, math.min(junit.size, userParallelism.getOrElse(1))))
-                      val sbtGroups =
-                        tagFiltered.toList
-                          .collect {
-                            // A framework that reports per-suite output from Runner.done() cannot share a Runner across suites (one done() for the batch would
-                            // drop it); it is left out of the batch and runs in its own fork, below.
-                            case s @ (_, sel: bleep.testing.FrameworkSelection.SbtTestInterface) if !bleep.testing.FrameworkSelection.needsIsolatedFork(sel) =>
-                              (sel.frameworkClass, s)
-                          }
-                          .groupBy(_._1)
-                          .toList
-                          .sortBy(_._1)
-                          // sbt-interface groups always run sequentially in the shared fork (degree 1); concurrency for them is testFork: per-suite.
-                          .map { case (_, pairs) => (pairs.map(_._2), 1) }
-                      if (junit.isEmpty && userParallelism.exists(_ > 1))
+                        else List(TaskDag.BatchGroup(junit, math.min(junit.size, userParallelism.getOrElse(1)), TaskDag.TestBatchTask.Mode.SingleExecution))
+                      val shareableSbt =
+                        tagFiltered.toList.collect {
+                          // A framework that reports per-suite output from Runner.done() cannot share a Runner across suites (one done() for the batch would
+                          // drop it); it is left out of the batch and runs in its own fork, below.
+                          case s @ (_, sel: bleep.testing.FrameworkSelection.SbtTestInterface) if !bleep.testing.FrameworkSelection.needsIsolatedFork(sel) =>
+                            (sel.frameworkClass, s)
+                        }
+                      val sbtGroups: List[TaskDag.BatchGroup] =
+                        mode match {
+                          case model.TestForkMode.PerProjectConcurrent if userParallelism.exists(_ > 1) && shareableSbt.nonEmpty =>
+                            val allSbt = shareableSbt.map(_._2)
+                            List(
+                              TaskDag.BatchGroup(
+                                allSbt,
+                                math.min(allSbt.size, userParallelism.get),
+                                TaskDag.TestBatchTask.Mode.ConcurrentSharedSession
+                              )
+                            )
+                          case _ =>
+                            shareableSbt
+                              .groupBy(_._1)
+                              .toList
+                              .sortBy(_._1)
+                              // In per-project mode, sbt-interface groups run sequentially in the shared fork (degree 1).
+                              .map { case (_, pairs) => TaskDag.BatchGroup(pairs.map(_._2), 1, TaskDag.TestBatchTask.Mode.SingleExecution) }
+                        }
+                      if (mode == model.TestForkMode.PerProject && junit.isEmpty && userParallelism.exists(_ > 1))
                         sendLogMessage(
                           s"${discoverTask.project.value}: maxConcurrentSuites=${userParallelism.get} has no effect — all its frameworks are sbt-interface, " +
-                            "which run sequentially in per-project mode. Use `testFork: per-suite` to run these suites concurrently (a fork per suite).",
+                            "which run sequentially in per-project mode. Use `testFork: per-suite` for fork-per-suite isolation or " +
+                            "`testFork: per-project-concurrent` to run thread-safe sbt suites concurrently in one shared fork.",
                           MessageType.Warning
                         )
                       junitGroup ++ sbtGroups
@@ -2867,8 +2882,9 @@ class MultiWorkspaceBspServer(
                       if (bleep.testing.FrameworkSelection.needsIsolatedFork(testTask.selection)) bleep.testing.SessionSharing.Exclusive
                       else
                         project.testFork.getOrElse(model.TestForkMode.PerProject) match {
-                          case model.TestForkMode.PerProject => bleep.testing.SessionSharing.Shared(testTask.project.value)
-                          case model.TestForkMode.PerSuite   => bleep.testing.SessionSharing.Exclusive
+                          case model.TestForkMode.PerProject | model.TestForkMode.PerProjectConcurrent =>
+                            bleep.testing.SessionSharing.Shared(testTask.project.value)
+                          case model.TestForkMode.PerSuite => bleep.testing.SessionSharing.Exclusive
                         }
                     TestRunner.runSuite(
                       project = testTask.project,
@@ -2918,31 +2934,48 @@ class MultiWorkspaceBspServer(
                     java.nio.file.Files.readAllLines(f).asScala.map(_.trim).filter(l => l.nonEmpty && !l.startsWith("#")).toList
                   else Nil
                 }
-                TestRunner.runBatch(
-                  project = batchTask.project,
-                  suites = batchTask.suites,
-                  parallelism = batchTask.parallelism,
-                  classpath = classpath,
-                  executor = jvmPool,
-                  eventQueue = eventQueue,
-                  options = TestRunner.Options(
-                    jvmOptions = declaredJvmOptions ++ sourcegenJvmOptions ++ testOptions.jvmOptions,
-                    defaultHeapMb = MachineResources.forkHeapMb(serverConfig.testRunnerHeap),
-                    testArgs = testOptions.testArgs,
-                    idleTimeout = idleTimeout,
-                    environment = testEnv,
-                    workingDirectory = TestRunner.forkWorkingDirectory(declaredJvmOptions ++ sourcegenJvmOptions ++ testOptions.jvmOptions, projectDir),
-                    sharing = bleep.testing.SessionSharing.Exclusive
-                  ),
-                  resolveSourcePath = className =>
-                    bleep.analysis.ZincSourceLookup.relativeSourceForProject(
-                      bleep.analysis.AnalysisCache.Ref(analysisCache, started.buildPaths.workspaceKey),
-                      started.buildPaths.variantBuildDir(batchTask.project).resolve(".zinc").resolve("analysis.zip"),
-                      className
-                    ),
-                  killSignal = taskKillSignal,
-                  logger = logger
+                val baseOptions = TestRunner.Options(
+                  jvmOptions = declaredJvmOptions ++ sourcegenJvmOptions ++ testOptions.jvmOptions,
+                  defaultHeapMb = MachineResources.forkHeapMb(serverConfig.testRunnerHeap),
+                  testArgs = testOptions.testArgs,
+                  idleTimeout = idleTimeout,
+                  environment = testEnv,
+                  workingDirectory = TestRunner.forkWorkingDirectory(declaredJvmOptions ++ sourcegenJvmOptions ++ testOptions.jvmOptions, projectDir),
+                  sharing = bleep.testing.SessionSharing.Exclusive
                 )
+                val resolveSource: String => Option[String] = className =>
+                  bleep.analysis.ZincSourceLookup.relativeSourceForProject(
+                    bleep.analysis.AnalysisCache.Ref(analysisCache, started.buildPaths.workspaceKey),
+                    started.buildPaths.variantBuildDir(batchTask.project).resolve(".zinc").resolve("analysis.zip"),
+                    className
+                  )
+                batchTask.mode match {
+                  case TaskDag.TestBatchTask.Mode.SingleExecution =>
+                    TestRunner.runBatch(
+                      project = batchTask.project,
+                      suites = batchTask.suites,
+                      parallelism = batchTask.parallelism,
+                      classpath = classpath,
+                      executor = jvmPool,
+                      eventQueue = eventQueue,
+                      options = baseOptions,
+                      resolveSourcePath = resolveSource,
+                      killSignal = taskKillSignal,
+                      logger = logger
+                    )
+                  case TaskDag.TestBatchTask.Mode.ConcurrentSharedSession =>
+                    TestRunner.runConcurrentShared(
+                      project = batchTask.project,
+                      suites = batchTask.suites,
+                      parallelism = math.min(maxParallelism, batchTask.parallelism),
+                      classpath = classpath,
+                      executor = jvmPool,
+                      eventQueue = eventQueue,
+                      options = baseOptions.copy(sharing = bleep.testing.SessionSharing.Shared(batchTask.project.value)),
+                      resolveSourcePath = resolveSource,
+                      killSignal = taskKillSignal
+                    )
+                }
               }
 
           // Link handler for non-JVM platforms (Scala.js, Scala Native, Kotlin/JS, Kotlin/Native)
@@ -4718,9 +4751,10 @@ class MultiWorkspaceBspServer(
                 None // KSP execution is reported via DagEvent.RunSymbolProcessors{Started,Finished}
             }
             val emitStart = task match {
-              case bt: TaskDag.TestBatchTask =>
-                // One batch task stands in for many suites, so it announces the start of each — pairing every suite's own SuiteFinished the way a suite-by-suite
-                // run does, so the client tracks them as started-then-completed rather than never-started.
+              case bt: TaskDag.TestBatchTask if bt.mode == TaskDag.TestBatchTask.Mode.SingleExecution =>
+                // One single-execution batch task stands in for many suites, so it announces the start of each — pairing every suite's own SuiteFinished the
+                // way a suite-by-suite run does, so the client tracks them as started-then-completed rather than never-started. For ConcurrentSharedSession,
+                // each suite emits its own TaskStarted as parEvalMapUnordered actually starts it.
                 bt.suites.traverse_ { case (suite, _) =>
                   IO(
                     sendTestEvent(
@@ -4731,7 +4765,8 @@ class MultiWorkspaceBspServer(
                     )
                   )
                 }
-              case _ => IO(protocolEvent.foreach(e => sendTestEvent(originId, task.id.value, e, recorder)))
+              case _: TaskDag.TestBatchTask => IO.unit
+              case _                        => IO(protocolEvent.foreach(e => sendTestEvent(originId, task.id.value, e, recorder)))
             }
             traceRecorder.recordStart(cat, name) >> emitStart
 

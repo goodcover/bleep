@@ -15,6 +15,11 @@ import java.nio.file.{Files, Path}
   */
 class BatchModeIT extends IntegrationTestHarness {
 
+  override protected def testConfig: model.BleepConfig =
+    super.testConfig.copy(
+      bspServerConfig = super.testConfig.bspServerConfig.map(_.copy(parallelism = Some(2)))
+    )
+
   private val project = model.CrossProjectName(model.ProjectName("batched-test"), None)
 
   /** Three JUnit-Platform suites in one project, `testFork: per-project` so they batch into one fork. `maxConcurrentSuites: 2` runs them concurrently, which is
@@ -173,5 +178,69 @@ class BatchModeIT extends IntegrationTestHarness {
     // ...while its batch-mates ran to completion and came back green — the failure did not take the shared execute down with it.
     assert(suite("Beta").passed == 2, suite("Beta").describe)
     assert(suite("Gamma").passed == 2, suite("Gamma").describe)
+  }
+
+  integrationTest("per-project-concurrent: sbt-interface suites overlap concurrently inside one shared JVM") { ws =>
+    ws.yaml(
+      s"""projects:
+         |  batched-test:
+         |    platform:
+         |      name: jvm
+         |    scala:
+         |      version: ${model.VersionScala.Scala3.scalaVersion}
+         |    isTestProject: true
+         |    testFork: per-project-concurrent
+         |    maxConcurrentSuites: 2
+         |    dependencies:
+         |      - org.scalameta::munit:${model.Versions.Munit}
+         |""".stripMargin
+    )
+    ws.file(
+      "batched-test/src/scala/com/example/SharedBarrier.scala",
+      """package com.example
+        |
+        |import java.util.concurrent.{CyclicBarrier, TimeUnit}
+        |
+        |object SharedBarrier {
+        |  val barrier = new CyclicBarrier(2)
+        |  def meet(): Unit = {
+        |    val _ = barrier.await(15, TimeUnit.SECONDS)
+        |  }
+        |}
+        |""".stripMargin
+    )
+    def munitSuite(name: String): String =
+      s"""package com.example
+         |
+         |import java.nio.file.{Files, Path}
+         |
+         |class ${name}Suite extends munit.FunSuite {
+         |  test("meets sibling in same JVM") {
+         |    println("MUNIT-MARKER-$name")
+         |    val dir = Path.of(System.getProperty("batch.piddir"))
+         |    Files.writeString(dir.resolve("$name"), ProcessHandle.current().pid().toString)
+         |    SharedBarrier.meet()
+         |    assertEquals(1 + 1, 2)
+         |  }
+         |}
+         |""".stripMargin
+    ws.file("batched-test/src/scala/com/example/AlphaSuite.scala", munitSuite("Alpha"))
+    ws.file("batched-test/src/scala/com/example/BetaSuite.scala", munitSuite("Beta"))
+
+    val pidDir = ws.root.resolve("pids")
+    val reportDir = ws.root.resolve("junit-reports")
+    runBatch(ws, pidDir, reportDir)
+
+    val suites = JUnitReports.read(reportDir)
+    def suite(name: String): JUnitReports.Suite =
+      suites.find(_.name == s"com.example.${name}Suite").getOrElse(fail(s"no suite com.example.${name}Suite; got ${suites.map(_.name)}"))
+
+    // Both suites passed — which is only possible if they overlapped at the in-JVM CyclicBarrier(2).
+    assert(suite("Alpha").passed == 1, suite("Alpha").describe)
+    assert(suite("Beta").passed == 1, suite("Beta").describe)
+
+    // Both suites ran inside the exact same forked JVM process.
+    val pids = List("Alpha", "Beta").map(n => Files.readString(pidDir.resolve(n)).trim)
+    assert(pids.distinct.size == 1, s"expected both sbt suites in one shared JVM, got pids $pids")
   }
 }
