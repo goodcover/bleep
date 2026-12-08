@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-compared-to-other-build-tools/maven-plugin-coverage" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.1">
+<title data-rh="true">Maven plugin coverage | Bleep</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://bleep.build/docs/compared-to-other-build-tools/maven-plugin-coverage/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Maven plugin coverage | Bleep"><meta data-rh="true" name="description" content="Bleep refuses the plugin system Maven, Gradle, and sbt all settled on."><meta data-rh="true" property="og:description" content="Bleep refuses the plugin system Maven, Gradle, and sbt all settled on."><link data-rh="true" rel="icon" href="/img/bleep-logo-mark.svg"><link data-rh="true" rel="canonical" href="https://bleep.build/docs/compared-to-other-build-tools/maven-plugin-coverage/"><link data-rh="true" rel="alternate" href="https://bleep.build/docs/compared-to-other-build-tools/maven-plugin-coverage/" hreflang="en"><link data-rh="true" rel="alternate" href="https://bleep.build/docs/compared-to-other-build-tools/maven-plugin-coverage/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Maven plugin coverage","item":"https://bleep.build/docs/compared-to-other-build-tools/maven-plugin-coverage"}]}</script><link rel="stylesheet" href="/assets/css/styles.f21b3d5d.css">
+<script src="/assets/js/runtime~main.bb75cc2e.js" defer="defer"></script>
+<script src="/assets/js/main.f0a0c1ee.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||"light"),document.documentElement.setAttribute("data-theme-choice",t||"light")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/"><div class="navbar__logo"><img src="/img/bleep-logo-mark.svg" alt="Bleep Logo" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="/img/bleep-logo-mark.svg" alt="Bleep Logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div><b class="navbar__title text--truncate">Bleep</b></a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/docs/installing/">Learn</a><a class="navbar__item navbar__link" href="/docs/reference/cli/build/">Reference</a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a href="https://github.com/oyvindberg/bleep" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS" type="button" disabled="" title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/installing/"><span title="Getting Started" class="categoryLinkLabel_W154">Getting Started</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/installing/"><span title="Installation" class="linkLabel_WmDU">Installation</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/appendix/status/"><span title="Project status" class="linkLabel_WmDU">Project status</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/tutorials/your-first-project/"><span title="Your First Project (Java)" class="linkLabel_WmDU">Your First Project (Java)</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/tutorials/your-first-kotlin-project/"><span title="Your First Project (Kotlin)" class="linkLabel_WmDU">Your First Project (Kotlin)</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/tutorials/your-first-scala-project/"><span title="Your First Project (Scala)" class="linkLabel_WmDU">Your First Project (Scala)</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/tutorials/basic-usage/"><span title="Basic usage" class="linkLabel_WmDU">Basic usage</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/ide-setup/"><span title="IDE setup" class="linkLabel_WmDU">IDE setup</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage/mcp-server/"><span title="MCP server (for AI agents)" class="linkLabel_WmDU">MCP server (for AI agents)</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/tab-completions/"><span title="Tab completions" class="linkLabel_WmDU">Tab completions</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="/docs/model/"><span title="Concepts" class="categoryLinkLabel_W154">Concepts</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/model/"><span title="Build Model Overview" class="linkLabel_WmDU">Build Model Overview</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/concepts/projects/"><span title="Projects" class="linkLabel_WmDU">Projects</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/concepts/dependencies/"><span title="Dependencies" class="linkLabel_WmDU">Dependencies</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/concepts/project-layout/"><span title="Project Layout" class="linkLabel_WmDU">Project Layout</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/concepts/project-globs/"><span title="Project Globs" class="linkLabel_WmDU">Project Globs</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/concepts/templates-inheritance/"><span title="Templates &amp; Inheritance" class="linkLabel_WmDU">Templates &amp; Inheritance</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/concepts/cross-building/"><span title="Cross-Building" class="linkLabel_WmDU">Cross-Building</span></a></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" tabindex="0" href="/docs/concepts/scripts/"><span title="Scripts" class="categoryLinkLabel_W154">Scripts</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/concepts/scripts/"><span title="Scripts and source generation" class="linkLabel_WmDU">Scripts and source generation</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/concepts/bleep-scripts/"><span title="Bleep scripts" class="linkLabel_WmDU">Bleep scripts</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/concepts/sourcegen/"><span title="Source generation scripts" class="linkLabel_WmDU">Source generation scripts</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" tabindex="0" href="/docs/compared-to-other-build-tools/maven-plugin-coverage/"><span title="Model verification" class="categoryLinkLabel_W154">Model verification</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="/docs/compared-to-other-build-tools/maven-plugin-coverage/"><span title="Maven plugin coverage" class="linkLabel_WmDU">Maven plugin coverage</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/spring-boot-proves-the-model/"><span title="Spring Boot proves the model" class="linkLabel_WmDU">Spring Boot proves the model</span></a></li></ul></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/demos/importing-maven-build/"><span title="Tutorials" class="categoryLinkLabel_W154">Tutorials</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/usage/annotation-processing/"><span title="Guides" class="categoryLinkLabel_W154">Guides</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/compared-to-other-build-tools/side-by-side/"><span title="Compared To" class="categoryLinkLabel_W154">Compared To</span></a></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="false" href="/docs/appendix/glossary/"><span title="Appendix" class="categoryLinkLabel_W154">Appendix</span></a></div></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="/"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">Concepts</span></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">Model verification</span></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Maven plugin coverage</span></li></ul></nav><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Coverage of the 50 most-used Maven plugins</h1></header>
+<p>Bleep refuses the plugin system Maven, Gradle, and sbt all settled on.
+That refusal is load-bearing: the case for build-as-data, the inner-loop
+guarantee, and the self-editing model all rest on it.</p>
+<p>So the obvious next question, especially from a Java team coming off
+twenty years of Maven, is: <em>what about all my plugins?</em></p>
+<p>This page is the answer. It surveys the 50 most-used Maven plugins by
+real-world usage and shows where each one lands in bleep&#x27;s model.</p>
+<p>Counted straight off the table below, with no rounding in bleep&#x27;s
+favour:</p>
+<table><thead><tr><th>Where it lands</th><th>Count</th><th>What you do</th></tr></thead><tbody><tr><td>🟢 Built in</td><td><strong>17</strong></td><td>Nothing. It&#x27;s a bleep command or part of one</td></tr><tr><td>⚙️ Sourcegen</td><td><strong>6</strong></td><td>Point bleep&#x27;s <a class="" href="/docs/concepts/sourcegen/">sourcegen</a> at the generator</td></tr><tr><td>📝 You write it yourself</td><td><strong>19</strong></td><td>Write a <code>main</code> in your repo</td></tr><tr><td>🟢+📝 / 🟢+⚙️ Part built-in</td><td><strong>5</strong></td><td>Primitive for the common case, script for the edge</td></tr><tr><td>🔧 Meta to Maven</td><td><strong>3</strong></td><td>Nothing. These only exist to serve Maven&#x27;s plugin system</td></tr></tbody></table>
+<p><strong>Nineteen of the fifty are &quot;write it yourself.&quot;</strong> That&#x27;s the number
+worth arguing about, so <a href="#the-19-you-write-yourself" class="">the argument is right
+here</a> rather than buried at the bottom.
+It&#x27;s a good deal, but it is a trade, not a freebie, and a page that
+hid the number would deserve the eye-roll it got.</p>
+<p>The other honest caveat is the framework plugins. Spring Boot, which an
+earlier version of this page flagged as the one genuinely hard case, is
+now solved: see
+<a class="" href="/docs/spring-boot-proves-the-model/">Spring Boot proves the model</a> for
+the design argument and
+<a class="" href="/docs/tutorials/spring-boot/">the tutorial</a> for the working setup.
+Quarkus — whose plugin looks even less like build-as-data, because the
+framework refuses to start without a pre-built application model — is
+solved too: see <a href="#the-case-that-looked-impossible-quarkus" class="">the case below</a>
+and <a class="" href="/docs/tutorials/quarkus/">Quarkus with bleep</a>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="methodology">Methodology<a href="#methodology" class="hash-link" aria-label="Direct link to Methodology" title="Direct link to Methodology" translate="no">​</a></h2>
+<p>Rankings come from
+<a href="https://mvnrepository.com/open-source/maven-plugins" target="_blank" rel="noopener noreferrer" class="">mvnrepository.com</a>
+usage counts. The current site sorts by total Maven Central artifacts
+that declare the plugin in their <code>pom.xml</code>, which is the right signal
+for &quot;how many real projects use this.&quot;</p>
+<p>The top 10 comes from a March 2026 snapshot. Ranks 11 to 50 are
+reconstructed from a mix of October 2025 and October 2021 Wayback
+Machine paginated snapshots, since the modern site changed its metric
+mid-redesign and paginated listings in the new format aren&#x27;t yet
+archived. The ranking is approximate from rank 11 down, but the <em>set</em>
+of plugins is accurate.</p>
+<p>Anachronistic plugins (<code>maven-site-plugin</code>, <code>maven-jxr-plugin</code>) and
+superseded ones (<code>cobertura</code>, <code>findbugs</code>) appear in the raw rankings
+but are dropped here. They&#x27;re listed at the end with reasons.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="categories">Categories<a href="#categories" class="hash-link" aria-label="Direct link to Categories" title="Direct link to Categories" translate="no">​</a></h2>
+<table><thead><tr><th>Symbol</th><th>Category</th><th>What it means</th></tr></thead><tbody><tr><td>🟢</td><td>Built-in</td><td>Bleep handles this out of the box. Either a CLI command (<code>compile</code>, <code>test</code>, <code>run</code>, <code>link</code>, <code>dist</code>, <code>publish</code>, <code>clean</code>, <code>sourcegen</code>, <code>build update-deps</code>) or a library bleep publishes and maintains (PGP signing, Sonatype Central and legacy OSSRH, and dynver live in <code>bleep-core</code> behind <a class="" href="/docs/reference/cli/publish/"><code>bleep publish</code></a>; <code>bleep-plugin-native-image</code> and <code>bleep-plugin-spring-boot</code> are separate artifacts)</td></tr><tr><td>⚙️</td><td>Sourcegen</td><td>Maps to bleep&#x27;s sourcegen mechanism. The plugin produces files the compiler reads, which is exactly what sourcegen is for</td></tr><tr><td>📝</td><td>You write it yourself</td><td>A <code>main</code> in your repo. Ordinary code you own, run when you say so. Typical case: distribution concerns (Docker, WAR, uber-JARs, coverage, linters, migrations, CI glue). See <a href="#the-19-you-write-yourself" class="">the argument for this</a></td></tr><tr><td>🔧</td><td>Meta to Maven</td><td>Only exists because Maven plugins exist. No equivalent needed</td></tr></tbody></table>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-list">The list<a href="#the-list" class="hash-link" aria-label="Direct link to The list" title="Direct link to The list" translate="no">​</a></h2>
+<table><thead><tr><th>#</th><th>Plugin</th><th>What it does</th><th>Bleep approach</th><th>Fit</th></tr></thead><tbody><tr><td>1</td><td><code>org.apache.maven.plugins:maven-compiler-plugin</code></td><td>Compile Java</td><td><code>bleep compile</code></td><td>🟢 Built-in</td></tr><tr><td>2</td><td><code>org.apache.maven.plugins:maven-source-plugin</code></td><td>Source JAR for publishing</td><td>Part of <code>bleep publish</code></td><td>🟢 Built-in</td></tr><tr><td>3</td><td><code>org.apache.maven.plugins:maven-javadoc-plugin</code></td><td>Javadoc JAR for publishing</td><td>Part of <code>bleep publish</code></td><td>🟢 Built-in</td></tr><tr><td>4</td><td><code>org.apache.maven.plugins:maven-surefire-plugin</code></td><td>Unit tests</td><td><code>bleep test</code></td><td>🟢 Built-in</td></tr><tr><td>5</td><td><code>org.apache.maven.plugins:maven-jar-plugin</code></td><td>Build JAR</td><td>Part of <code>bleep publish</code> and <code>bleep dist</code> (<code>bleep.packaging.createJar</code>)</td><td>🟢 Built-in</td></tr><tr><td>6</td><td><code>org.apache.maven.plugins:maven-gpg-plugin</code></td><td>PGP-sign artifacts</td><td>Part of <code>bleep publish</code> (liberated sbt-pgp, in <code>bleep-core</code>)</td><td>🟢 Built-in</td></tr><tr><td>7</td><td><code>org.sonatype.plugins:nexus-staging-maven-plugin</code></td><td>OSSRH staging (legacy)</td><td><code>bleep publish sonatype</code> with <code>sonatypeCredentialHost: oss.sonatype.org</code></td><td>🟢 Built-in</td></tr><tr><td>8</td><td><code>org.apache.felix:maven-bundle-plugin</code></td><td>OSGi bundle and MANIFEST.MF</td><td>Script: write manifest, call <code>bleep.packaging.createJar</code></td><td>📝 Script</td></tr><tr><td>9</td><td><code>org.apache.maven.plugins:maven-release-plugin</code></td><td>Tag, bump, stage release</td><td>DynVer + the liberated sbt-ci-release; version derived from the git tag</td><td>🟢 Built-in</td></tr><tr><td>10</td><td><code>org.apache.maven.plugins:maven-assembly-plugin</code></td><td>Custom distribution archives</td><td>Script using <code>bleep.packaging</code></td><td>📝 Script</td></tr><tr><td>11</td><td><code>org.sonatype.central:central-publishing-maven-plugin</code></td><td>Publish to new Sonatype Central Portal</td><td><code>bleep publish sonatype</code> (Central Portal is the default)</td><td>🟢 Built-in</td></tr><tr><td>12</td><td><code>org.apache.maven.plugins:maven-shade-plugin</code></td><td>Uber-JAR with relocation</td><td>Script using bleep packaging</td><td>📝 Script</td></tr><tr><td>13</td><td><code>org.apache.maven.plugins:maven-dependency-plugin</code></td><td>Tree, copy, unpack, analyze</td><td>Native for inspection; script for copy/unpack</td><td>🟢 + 📝</td></tr><tr><td>14</td><td><code>org.jacoco:jacoco-maven-plugin</code></td><td>Test coverage</td><td>Script wires javaagent into bleep&#x27;s test JVM args</td><td>📝 Script</td></tr><tr><td>15</td><td><code>org.apache.maven.plugins:maven-enforcer-plugin</code></td><td>Build-time rules</td><td>JDK is pinned by <code>jvm:</code> in <code>bleep.yaml</code>; arbitrary rule sets need a script</td><td>📝 Script</td></tr><tr><td>16</td><td><code>org.apache.maven.plugins:maven-failsafe-plugin</code></td><td>Integration tests</td><td>Just another project with <code>isTestProject: true</code></td><td>🟢 Built-in</td></tr><tr><td>17</td><td><code>org.apache.maven.plugins:maven-deploy-plugin</code></td><td>Upload artifacts</td><td><code>bleep publish</code></td><td>🟢 Built-in</td></tr><tr><td>18</td><td><code>org.apache.maven.plugins:maven-install-plugin</code></td><td>Install to local repo</td><td><a class="" href="/docs/reference/cli/publish/local-ivy/"><code>bleep publish local-ivy</code></a></td><td>🟢 Built-in</td></tr><tr><td>19</td><td><code>org.apache.maven.plugins:maven-clean-plugin</code></td><td>Delete <code>target/</code></td><td><code>bleep clean</code></td><td>🟢 Built-in</td></tr><tr><td>20</td><td><code>org.apache.maven.plugins:maven-resources-plugin</code></td><td>Copy resources, filter</td><td>Native (resources); sourcegen (filtering)</td><td>🟢 + ⚙️</td></tr><tr><td>21</td><td><code>org.springframework.boot:spring-boot-maven-plugin</code></td><td>Fat JAR, run, build-info, build-image, AOT</td><td><code>bleep-plugin-spring-boot</code> — see <a class="" href="/docs/tutorials/spring-boot/">the tutorial</a></td><td>🟢 Built-in</td></tr><tr><td>22</td><td><code>org.codehaus.mojo:versions-maven-plugin</code></td><td>Update dep versions</td><td><code>bleep build update-deps</code> (lossless round-trip)</td><td>🟢 Built-in</td></tr><tr><td>23</td><td><code>org.codehaus.mojo:exec-maven-plugin</code></td><td>Run main class or external program</td><td><code>bleep run</code> for main; script otherwise</td><td>🟢 + 📝</td></tr><tr><td>24</td><td><code>org.apache.maven.plugins:maven-war-plugin</code></td><td>WAR file</td><td>Script (write WAR layout, package)</td><td>📝 Script</td></tr><tr><td>25</td><td><code>org.apache.maven.plugins:maven-checkstyle-plugin</code></td><td>Checkstyle report</td><td>Pre-commit hook or CI script</td><td>📝 Script</td></tr><tr><td>26</td><td><code>org.apache.maven.plugins:maven-pmd-plugin</code></td><td>PMD report</td><td>Pre-commit hook or CI script</td><td>📝 Script</td></tr><tr><td>27</td><td><code>org.codehaus.mojo:build-helper-maven-plugin</code></td><td>Misc helpers (source roots, ports)</td><td>Source roots native; rest via script</td><td>🟢 + 📝</td></tr><tr><td>28</td><td><code>org.jetbrains.kotlin:kotlin-maven-plugin</code></td><td>Compile Kotlin</td><td><code>bleep compile</code> (Kotlin is native)</td><td>🟢 Built-in</td></tr><tr><td>29</td><td><code>org.apache.maven.plugins:maven-antrun-plugin</code></td><td>Run arbitrary tasks (Ant in <code>pom.xml</code>)</td><td>Write a Java/Scala script; or call <code>ant</code> from a script</td><td>📝 Script</td></tr><tr><td>30</td><td><code>com.mycila:license-maven-plugin</code></td><td>License headers</td><td>Pre-commit hook</td><td>📝 Script</td></tr><tr><td>31</td><td><code>com.github.eirslett:frontend-maven-plugin</code></td><td>Install Node, run npm scripts</td><td><code>node:</code> config (native); npm via script</td><td>🟢 + 📝</td></tr><tr><td>32</td><td><code>org.apache.maven.plugins:maven-scm-plugin</code></td><td>SCM commands as Maven goals</td><td>Call <code>git</code> from a script</td><td>📝 Script</td></tr><tr><td>33</td><td><code>io.fabric8:docker-maven-plugin</code></td><td>Build, run, push Docker images</td><td>Script: canonical &quot;run a program&quot; case</td><td>📝 Script</td></tr><tr><td>34</td><td><code>com.google.cloud.tools:jib-maven-plugin</code></td><td>OCI images without daemon</td><td>Script (Jib has Java API and CLI)</td><td>📝 Script</td></tr><tr><td>35</td><td><code>org.openapitools:openapi-generator-maven-plugin</code></td><td>OpenAPI to client/server stubs</td><td>Sourcegen</td><td>⚙️ Sourcegen</td></tr><tr><td>36</td><td><code>org.apache.avro:avro-maven-plugin</code></td><td>Avro schemas to Java</td><td>Sourcegen</td><td>⚙️ Sourcegen</td></tr><tr><td>37</td><td><code>org.flywaydb:flyway-maven-plugin</code></td><td>Database migrations</td><td>Script (Flyway CLI or Java API)</td><td>📝 Script</td></tr><tr><td>38</td><td><code>org.liquibase:liquibase-maven-plugin</code></td><td>Database migrations</td><td>Script (Liquibase CLI or Java API)</td><td>📝 Script</td></tr><tr><td>39</td><td><code>org.sonarsource.scanner.maven:sonar-maven-plugin</code></td><td>Upload to SonarQube</td><td>Script (Sonar Scanner CLI)</td><td>📝 Script</td></tr><tr><td>40</td><td><code>org.eluder.coveralls:coveralls-maven-plugin</code></td><td>Upload coverage to coveralls.io</td><td>Script (HTTP POST to coveralls API)</td><td>📝 Script</td></tr><tr><td>41</td><td><code>org.apache.maven.plugins:maven-archetype-plugin</code></td><td>New Maven project from template</td><td>Bleep needs no archetype mechanism; scaffold from any directory</td><td>🔧 Meta</td></tr><tr><td>42</td><td><code>org.codehaus.mojo:properties-maven-plugin</code></td><td>Read and write <code>.properties</code> files</td><td>Trivial script</td><td>📝 Script</td></tr><tr><td>43</td><td><code>org.apache.maven.plugins:maven-plugin-plugin</code></td><td>Generate Maven plugin descriptor</td><td>Bleep has no plugin system</td><td>🔧 Meta</td></tr><tr><td>44</td><td><code>org.apache.maven.plugins:maven-invoker-plugin</code></td><td>Nested Maven builds for plugin tests</td><td>Bleep has no plugin system</td><td>🔧 Meta</td></tr><tr><td>45</td><td><code>net.alchim31.maven:scala-maven-plugin</code></td><td>Compile Scala</td><td><code>bleep compile</code> (Scala is core)</td><td>🟢 Built-in</td></tr><tr><td>46</td><td><code>org.antlr:antlr4-maven-plugin</code></td><td>ANTLR grammars to parsers</td><td>Sourcegen</td><td>⚙️ Sourcegen</td></tr><tr><td>47</td><td><code>org.jvnet.jaxb2.maven2:maven-jaxb2-plugin</code></td><td>XSD to Java</td><td>Sourcegen</td><td>⚙️ Sourcegen</td></tr><tr><td>48</td><td><code>org.mybatis.generator:mybatis-generator-maven-plugin</code></td><td>Database schema to MyBatis Java</td><td>Sourcegen</td><td>⚙️ Sourcegen</td></tr><tr><td>49</td><td><code>org.jsonschema2pojo:jsonschema2pojo-maven-plugin</code></td><td>JSON Schema to Java POJO</td><td>Sourcegen</td><td>⚙️ Sourcegen</td></tr><tr><td>50</td><td><code>de.thetaphi:forbiddenapis</code></td><td>Banned API checker</td><td>Pre-commit or CI script</td><td>📝 Script</td></tr></tbody></table>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-count">The count<a href="#the-count" class="hash-link" aria-label="Direct link to The count" title="Direct link to The count" translate="no">​</a></h2>
+<p>The 50 most-used Maven plugins decompose into five groups:</p>
+<ul>
+<li class=""><strong>17 are built in</strong> (rows 1–7, 9, 11, 16–19, 21, 22, 28, 45).
+Compile, test, JARs, deploy, install, clean, PGP signing, Sonatype
+Central and legacy OSSRH staging, the release version dance,
+integration tests, dependency-version bumps, Kotlin, Scala, and the
+Spring Boot integration via
+<a class="" href="/docs/spring-boot-proves-the-model/"><code>bleep-plugin-spring-boot</code></a>. The
+plugin you would have configured in Maven is something you don&#x27;t
+think about in bleep.</li>
+<li class=""><strong>6 are sourcegen</strong> (rows 35, 36, 46–49). Avro, OpenAPI Generator,
+ANTLR, JAXB2, MyBatis Generator, jsonschema2pojo. Every one is a
+schema or IDL feeding a code generator, which is exactly the shape
+<a class="" href="/docs/concepts/sourcegen/">sourcegen</a> exists for.</li>
+<li class=""><strong>19 you write yourself</strong> (rows 8, 10, 12, 14, 15, 24, 25, 26, 29,
+30, 32–34, 37–40, 42, 50). Container builds, uber-JARs, WARs, OSGi
+bundles, coverage, linters, license headers, database migrations,
+analysis uploads, ad-hoc steps, enforcer rules.
+<a href="#the-19-you-write-yourself" class="">Argued below.</a></li>
+<li class=""><strong>5 are part built-in, part script or sourcegen</strong> (rows 13, 20, 23,
+27, 31). Resource filtering, dependency inspection, exec, build
+helpers, frontend tooling. Clean primitive path for the common case,
+a script for the edge.</li>
+<li class=""><strong>3 are meta to Maven</strong> (rows 41, 43, 44). <code>maven-plugin-plugin</code> and
+<code>maven-invoker-plugin</code> are infrastructure for authoring and testing
+Maven plugins; <code>maven-archetype-plugin</code> scaffolds Maven projects from
+XML archetypes. Without a plugin system or Maven-shaped projects,
+bleep needs none of them.</li>
+</ul>
+<p>So: <strong>20 of 50 need nothing from you</strong> — 17 built in, and 3 that
+evaporate along with the plugin system. <strong>11 more are configuration</strong>:
+6 sourcegen entries, 5 hybrids where the primitive covers the common
+case. <strong>19 are a program you write.</strong> 20 + 11 + 19 = 50.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-19-you-write-yourself">The 19 you write yourself<a href="#the-19-you-write-yourself" class="hash-link" aria-label="Direct link to The 19 you write yourself" title="Direct link to The 19 you write yourself" translate="no">​</a></h2>
+<p>This is the honest cost of refusing a plugin system, and it deserves a
+straight argument rather than a symbol in a table.</p>
+<p><strong>What&#x27;s actually in the 19.</strong> Docker and Jib, WAR and assembly and
+shade and OSGi bundles, JaCoCo, Checkstyle and PMD and forbiddenapis
+and license headers, Flyway and Liquibase, Sonar and Coveralls
+uploads, <code>maven-scm</code>, <code>properties-maven-plugin</code>, <code>antrun</code>, enforcer
+rules. Not one of them compiles anything. Every one is &quot;run this
+program, at a moment I choose, over files that already exist.&quot;</p>
+<p><strong>The work didn&#x27;t appear; it moved.</strong> In Maven you didn&#x27;t get these
+for free either. You got someone else&#x27;s plugin, plus its XML
+configuration surface to learn, plus its lifecycle binding to get
+right, plus its version to keep current, plus its transitive
+dependencies inside your build&#x27;s classpath. What bleep asks instead is
+a <code>main</code> you can open in a debugger and step through. You trade
+reading a plugin&#x27;s website for writing twenty lines against a Java
+API — usually the very same API the plugin was wrapping. Jib, Flyway,
+Liquibase, JaCoCo, and the Sonar scanner all ship a documented Java
+API or CLI; their Maven plugins are thin covers over it.</p>
+<p><strong>The scripts are small, and we measured that on the hardest case.</strong>
+<code>spring-boot-maven-plugin</code> is the biggest single plugin in this list,
+and <a class="" href="/docs/spring-boot-proves-the-model/">the whole integration</a> came
+out at six lines of fluent Java per script, three scripts, over a
+200-line library wrapping Spring&#x27;s published
+<code>spring-boot-loader-tools</code>. If the worst case is that size, a
+Checkstyle invocation is not going to ruin your week.</p>
+<p><strong>They&#x27;re ordinary code, which is the point.</strong> A script is versioned
+with your repo, tested like anything else, debuggable in your IDE, and
+readable by whoever joins next year. There is no classloader isolation
+puzzle, no &quot;which phase does this bind to&quot;, no plugin whose behaviour
+changes because a transitive dep moved. And when a script turns out to
+be worth sharing, it&#x27;s a library on Maven Central like any other —
+that&#x27;s what <code>bleep-plugin-native-image</code> and <code>bleep-plugin-spring-boot</code>
+are.</p>
+<p><strong>And the concession.</strong> It is still work. A team that today writes six
+lines of XML to enable JaCoCo will write a script instead, and the
+first one costs an afternoon. If your build is entirely off-the-shelf
+plugins, nobody on the team wants to own a <code>main</code>, and none of the
+plugins you use are causing you pain, that&#x27;s a real reason to stay
+where you are. Bleep&#x27;s bet is that the teams reading this page are not
+in that situation — they&#x27;re in the one where the plugin <em>is</em> the pain,
+and owning twenty lines of Java beats debugging somebody&#x27;s Mojo.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-case-that-used-to-be-hard">The case that used to be hard<a href="#the-case-that-used-to-be-hard" class="hash-link" aria-label="Direct link to The case that used to be hard" title="Direct link to The case that used to be hard" translate="no">​</a></h2>
+<p>When this page was first written, <code>spring-boot-maven-plugin</code> was the
+single entry that fit neither built-in, sourcegen, nor a one-script
+weekend.</p>
+<p>It bundles five different jobs under one Maven goal namespace:</p>
+<ul>
+<li class=""><strong><code>spring-boot:repackage</code></strong> turns your <code>.jar</code> into an executable
+fat-JAR with Spring Boot&#x27;s <code>BOOT-INF/</code> classloader layout.</li>
+<li class=""><strong><code>spring-boot:run</code></strong> starts your application from a forked JVM with
+the right classpath.</li>
+<li class=""><strong><code>spring-boot:build-image</code></strong> builds an OCI image through buildpacks.</li>
+<li class=""><strong><code>spring-boot:process-aot</code></strong> runs Spring&#x27;s ahead-of-time compilation
+pass, generating <code>META-INF/native-image/</code> hints and reflection
+metadata.</li>
+<li class=""><strong><code>spring-boot:start</code></strong> and <strong><code>spring-boot:stop</code></strong> manage a
+background JVM for integration tests.</li>
+</ul>
+<p>The honest assessment was that each piece was tractable as a script
+because Spring Boot ships clean Java APIs for the parts that matter
+(<code>spring-boot-loader-tools</code>, <code>spring-boot-buildpack-platform</code>, Spring
+AOT). It just needed someone to write the script. So we did.</p>
+<p><code>bleep-plugin-spring-boot</code> now ships with three classes wrapping the
+upstream API:</p>
+<ul>
+<li class=""><strong><code>SpringBootRun</code></strong> — fork a JVM with profile, JVM args, agents, env
+vars, system properties.</li>
+<li class=""><strong><code>SpringBootRepackage</code></strong> — produce the executable fat JAR with
+layout, layers, requires-unpack, and reproducible timestamps.</li>
+<li class=""><strong><code>SpringBootBuildInfo</code></strong> — write <code>META-INF/build-info.properties</code>
+as a sourcegen, so Spring Boot Actuator&#x27;s <code>/actuator/info</code> endpoint
+returns build metadata.</li>
+</ul>
+<p>The
+<a class="" href="/docs/spring-boot-proves-the-model/">Spring Boot proves the model</a>
+page walks through why this integration was the right test of the
+build-as-data thesis. The
+<a class="" href="/docs/tutorials/spring-boot/">Spring Boot tutorial</a> walks through the
+working example: a DuckDB-backed REST service with a repository,
+service, controller, profile-specific configuration, and three named
+scripts that bind ports and JVM args explicitly. If you&#x27;re a Spring
+Boot shop evaluating bleep, start there.</p>
+<p>Build-image (Buildpacks) and AOT (native-image) are not in
+<code>bleep-plugin-spring-boot</code> yet. The integration shape is the same: one
+more <code>SpringBoot*</code> class wrapping <code>spring-boot-buildpack-platform</code> and
+<code>spring-aot</code>. Open an issue or send a PR if either matters for your
+project.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-case-that-looked-impossible-quarkus">The case that looked impossible: Quarkus<a href="#the-case-that-looked-impossible-quarkus" class="hash-link" aria-label="Direct link to The case that looked impossible: Quarkus" title="Direct link to The case that looked impossible: Quarkus" translate="no">​</a></h2>
+<p><code>quarkus-maven-plugin</code> is not in this top-50 list — it is
+framework-specific, not a general-purpose plugin — but it is the other
+framework whose Maven plugin looks, at first, like it simply cannot
+live as build-as-data. Spring Boot was hard because it bundled several
+jobs; each was still a script wrapping a clean upstream API. Quarkus is
+hard in a deeper way.</p>
+<p>Quarkus bootstraps <em>every</em> mode — dev, test, package — by first
+building an <strong>application model</strong> of the app: its classpath, which
+dependencies are extensions, where classes and resources live. The
+stock way to produce that model is to parse <code>pom.xml</code> or drive the
+Gradle tooling API, and a bleep workspace has neither. So unlike Spring
+Boot, the job is not &quot;wrap a packaging API&quot; — it is &quot;produce the one
+artifact the framework refuses to start without.&quot;</p>
+<p>Quarkus ships the escape hatch: a pre-serialized model handed to the
+runtime through a system property, checked before any build-tool
+detection (its own Gradle plugin uses it for IDE runs). bleep produces
+that file with the same primitives:</p>
+<ul>
+<li class=""><strong><code>bleep-plugin-quarkus</code></strong> builds and caches the model as a
+<strong>sourcegen</strong>, before the test project compiles — early enough
+because the model records classpaths and directories, not class-file
+contents.</li>
+<li class=""><strong><code>bleep-quarkus</code></strong> carries the three runtime entry points — model
+writer, dev-mode launcher, production packager — each forked with the
+app&#x27;s <em>own</em> Quarkus version, so the serialized format always matches
+what the runtime reads back.</li>
+</ul>
+<p>The payoff is the full framework: <code>bleep test</code> runs real
+<code>@QuarkusTest</code> suites, <code>bleep run-&lt;app&gt;-dev</code> is dev mode with live
+reload, <code>bleep package-&lt;app&gt;</code> is the standard <code>quarkus-app/</code> fast-jar
+layout. No Quarkus code lives in <code>bleep-core</code> or <code>bleep-bsp</code>.
+<a class="" href="/docs/tutorials/quarkus/">Quarkus with bleep</a> is the worked example,
+and <code>bleep import-maven</code> generates the entire wiring from an existing
+Maven build — exercised against a 22-service production monorepo whose
+~900-test suite runs green after import.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="what-about-bom-and-dependencymanagement">What about BOM and <code>dependencyManagement</code>?<a href="#what-about-bom-and-dependencymanagement" class="hash-link" aria-label="Direct link to what-about-bom-and-dependencymanagement" title="Direct link to what-about-bom-and-dependencymanagement" translate="no">​</a></h2>
+<p>Not a plugin, but worth mentioning. Bleep supports BOM imports: a
+project lists <code>boms:</code> and Maven&#x27;s <code>dependencyManagement</code>-import
+semantics pin every version in its resolutions, transitives included,
+travelling along <code>dependsOn</code> to consumers. Dependencies a BOM manages
+are written without a version.
+<a class="" href="/docs/reference/cli/import-maven/"><code>bleep import-maven</code></a> carries this
+over — <code>&lt;dependencyManagement&gt;</code> imports become <code>boms:</code>, and
+BOM-managed dependencies come across version-less. See
+<a class="" href="/docs/concepts/dependencies/#boms-and-version-less-dependencies">Dependencies</a>
+for the model.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="plugins-dropped-from-this-list">Plugins dropped from this list<a href="#plugins-dropped-from-this-list" class="hash-link" aria-label="Direct link to Plugins dropped from this list" title="Direct link to Plugins dropped from this list" translate="no">​</a></h2>
+<p>These appeared in the raw mvnrepository.com rankings but were dropped
+here as anachronistic or superseded:</p>
+<table><thead><tr><th>Plugin</th><th>Why dropped</th></tr></thead><tbody><tr><td><code>maven-site-plugin</code></td><td>Docusaurus, MkDocs, and Antora are the modern stack</td></tr><tr><td><code>maven-jxr-plugin</code></td><td>IDEs do this</td></tr><tr><td><code>maven-project-info-reports-plugin</code></td><td>GitHub README and <code>bleep build show</code> cover the use case</td></tr><tr><td><code>cobertura-maven-plugin</code></td><td>Superseded by JaCoCo</td></tr><tr><td><code>findbugs-maven-plugin</code></td><td>Superseded by SpotBugs</td></tr><tr><td><code>maven-surefire-report-plugin</code></td><td>Bleep&#x27;s test runner already emits HTML and TUI output</td></tr></tbody></table>
+<p>These show up in usage rankings because they ship in old enterprise
+projects nobody touches. Including them on a coverage page would be
+honest, but listing them as &quot;things bleep needs to support&quot; would be
+misleading. The right answer for each is a modern alternative.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-broader-point">The broader point<a href="#the-broader-point" class="hash-link" aria-label="Direct link to The broader point" title="Direct link to The broader point" translate="no">​</a></h2>
+<p>The category &quot;Maven plugin&quot; is misleading. It contains four unrelated
+kinds of thing:</p>
+<ul>
+<li class=""><strong>Things every build tool does natively</strong> (compile, test, JAR,
+publish, sign, clean): 17 of 50, 34%.</li>
+<li class=""><strong>Schema-driven codegen</strong> (Avro, OpenAPI, ANTLR, JAXB2, MyBatis,
+jsonschema2pojo): 6 of 50, 12%. All sourcegen.</li>
+<li class=""><strong>Distribution and quality concerns</strong> (containers, archives,
+coverage, linters, migrations, CI glue): 19 of 50, 38%. All
+programs.</li>
+<li class=""><strong>The rest</strong>: 5 hybrids and 3 plugins that exist only to serve
+Maven&#x27;s plugin system, 16%.</li>
+</ul>
+<p>When you decompose it that way, <em>what about all my Maven plugins?</em>
+stops being one question. A third of them need a primitive, an eighth
+need a generator, and the largest single group needs a program — which
+is what they always were, wearing a <code>&lt;plugin&gt;</code> element as a costume.
+Bleep ships the primitive, the generator, and a first-class way to run
+your program. It just declines to pretend the third one is anything
+other than code you own.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="see-also">See also<a href="#see-also" class="hash-link" aria-label="Direct link to See also" title="Direct link to See also" translate="no">​</a></h2>
+<ul>
+<li class=""><a class="" href="/docs/compared-to-other-build-tools/maven/">Comparison with Maven</a></li>
+<li class=""><a class="" href="/docs/spring-boot-proves-the-model/">Spring Boot proves the model</a> — the design argument for the four-primitives claim, with Spring Boot as the worked example</li>
+<li class=""><a class="" href="/docs/tutorials/spring-boot/">Spring Boot tutorial</a> — the practical walkthrough of the worked example</li>
+<li class=""><a class="" href="/docs/tutorials/quarkus/">Quarkus with bleep</a> — the other framework case: building the application model as sourcegen, augmentation and dev mode as scripts</li>
+<li class=""><a class="" href="/docs/concepts/sourcegen/">Sourcegen concept</a></li>
+<li class=""><a class="" href="/docs/concepts/scripts/">Scripts concept</a></li>
+<li class=""><a class="" href="/docs/appendix/status/">Project status</a></li>
+</ul></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/docs/concepts/sourcegen/"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Source generation scripts</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/docs/spring-boot-proves-the-model/"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Spring Boot proves the model</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#methodology" class="table-of-contents__link toc-highlight">Methodology</a></li><li><a href="#categories" class="table-of-contents__link toc-highlight">Categories</a></li><li><a href="#the-list" class="table-of-contents__link toc-highlight">The list</a></li><li><a href="#the-count" class="table-of-contents__link toc-highlight">The count</a></li><li><a href="#the-19-you-write-yourself" class="table-of-contents__link toc-highlight">The 19 you write yourself</a></li><li><a href="#the-case-that-used-to-be-hard" class="table-of-contents__link toc-highlight">The case that used to be hard</a></li><li><a href="#the-case-that-looked-impossible-quarkus" class="table-of-contents__link toc-highlight">The case that looked impossible: Quarkus</a></li><li><a href="#what-about-bom-and-dependencymanagement" class="table-of-contents__link toc-highlight">What about BOM and <code>dependencyManagement</code>?</a></li><li><a href="#plugins-dropped-from-this-list" class="table-of-contents__link toc-highlight">Plugins dropped from this list</a></li><li><a href="#the-broader-point" class="table-of-contents__link toc-highlight">The broader point</a></li><li><a href="#see-also" class="table-of-contents__link toc-highlight">See also</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Learn</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/docs/installing/">Installation</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/tutorials/your-first-project/">Tutorials</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://github.com/oyvindberg/bleep" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://github.com/oyvindberg/bleep/discussions" target="_blank" rel="noopener noreferrer" class="footer__link-item">Discussions<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="https://github.com/oyvindberg/bleep/releases" target="_blank" rel="noopener noreferrer" class="footer__link-item">Releases<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright 2026 Bleep Contributors. Built with Docusaurus.</div></div></div></footer></div>
+</body>
+</html>
