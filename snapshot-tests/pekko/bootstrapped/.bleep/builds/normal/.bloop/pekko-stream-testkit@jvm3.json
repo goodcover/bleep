@@ -18,11 +18,6 @@
       "pekko-testkit@jvm3"
     ],
     "classpath": [
-      "<COURSIER>/https/repo1.maven.org/maven2/com/typesafe/config/1.4.9/config-1.4.9.jar",
-      "<COURSIER>/https/repo1.maven.org/maven2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
-      "<COURSIER>/https/repo1.maven.org/maven2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar",
-      "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.18/scala-library-2.13.18.jar",
-      "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala3-library_3/3.3.8/scala3-library_3-3.3.8.jar",
       "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-actor@jvm3/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-actor@jvm3/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-protobuf-v3@jvm3/builds/normal/classes",
@@ -31,6 +26,11 @@
       "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-stream@jvm3/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-testkit@jvm3/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-testkit@jvm3/generated-resources/scripts.CopyImportedGeneratedFiles",
+      "<COURSIER>/https/repo1.maven.org/maven2/com/typesafe/config/1.4.9/config-1.4.9.jar",
+      "<COURSIER>/https/repo1.maven.org/maven2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
+      "<COURSIER>/https/repo1.maven.org/maven2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar",
+      "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.18/scala-library-2.13.18.jar",
+      "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala3-library_3/3.3.8/scala3-library_3-3.3.8.jar",
       "<BLEEP_GIT>/snapshot-tests/pekko/sbt-build/actor/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/pekko/sbt-build/protobuf-v3/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/pekko/sbt-build/stream/src/main/resources",

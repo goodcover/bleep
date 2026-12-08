@@ -27,6 +27,8 @@
       "http4s-core@js213"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/http4s-core@js213/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/http4s-core@js213/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<COURSIER>/https/repo1.maven.org/maven2/co/fs2/fs2-core_sjs1_2.13/3.14.0/fs2-core_sjs1_2.13-3.14.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/co/fs2/fs2-io_sjs1_2.13/3.14.0/fs2-io_sjs1_2.13-3.14.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/comcast/ip4s-core_sjs1_2.13/3.8.0/ip4s-core_sjs1_2.13-3.8.0.jar",
@@ -58,8 +60,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/log4cats-core_sjs1_2.13/2.8.0/log4cats-core_sjs1_2.13-2.8.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/scalac-compat-annotation_2.13/0.1.4/scalac-compat-annotation_2.13-0.1.4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/vault_sjs1_2.13/3.7.0/vault_sjs1_2.13-3.7.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/http4s-core@js213/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/http4s-core@js213/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<BLEEP_GIT>/snapshot-tests/http4s/sbt-build/core/js-jvm/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/http4s/sbt-build/core/js-native/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/http4s/sbt-build/core/js/src/main/resources",

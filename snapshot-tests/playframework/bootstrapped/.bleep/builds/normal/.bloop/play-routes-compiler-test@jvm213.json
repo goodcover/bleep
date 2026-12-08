@@ -14,6 +14,8 @@
       "play-routes-compiler@jvm213"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-routes-compiler@jvm213/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-routes-compiler@jvm213/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/logback-classic/1.5.18/logback-classic-1.5.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/logback-core/1.5.18/logback-core-1.5.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar",
@@ -33,8 +35,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/specs2/specs2-matcher-extra_2.13/4.21.0/specs2-matcher-extra_2.13-4.21.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/specs2/specs2-matcher_2.13/4.21.0/specs2-matcher_2.13-4.21.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/specs2/xml_2.13/4.21.0/xml_2.13-4.21.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-routes-compiler@jvm213/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-routes-compiler@jvm213/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<BLEEP_GIT>/snapshot-tests/playframework/sbt-build/dev-mode/play-routes-compiler/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-routes-compiler-test@jvm213/builds/normal",

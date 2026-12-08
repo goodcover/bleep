@@ -14,6 +14,7 @@
       "play-streams@jvm213"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-streams@jvm213/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/logback-classic/1.5.18/logback-classic-1.5.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/logback-core/1.5.18/logback-core-1.5.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/github/sbt/junit-interface/0.13.3/junit-interface-0.13.3.jar",
@@ -42,7 +43,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/specs2/specs2-fp_2.13/4.21.0/specs2-fp_2.13-4.21.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/specs2/specs2-junit_2.13/4.21.0/specs2-junit_2.13-4.21.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/specs2/specs2-matcher_2.13/4.21.0/specs2-matcher_2.13-4.21.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-streams@jvm213/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/playframework/sbt-build/core/play-streams/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-streams-test@jvm213/builds/normal",

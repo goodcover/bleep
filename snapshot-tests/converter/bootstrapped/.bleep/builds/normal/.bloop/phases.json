@@ -15,6 +15,8 @@
       "logging"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/converter/bootstrapped/.bleep/projects/core/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/converter/bootstrapped/.bleep/projects/logging/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/chuusai/shapeless_2.12/2.3.3/shapeless_2.12-2.3.3.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.9.10/jackson-annotations-2.9.10.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.9.10/jackson-core-2.9.10.jar",
@@ -34,8 +36,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/cats-kernel_2.12/2.1.0/cats-kernel_2.12-2.1.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/cats-macros_2.12/2.1.0/cats-macros_2.12-2.1.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/macro-compat_2.12/1.1.1/macro-compat_2.12-1.1.1.jar",
-      "<BLEEP_GIT>/snapshot-tests/converter/bootstrapped/.bleep/projects/core/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/converter/bootstrapped/.bleep/projects/logging/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/converter/sbt-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/converter/sbt-build/logging/src/main/resources"
     ],

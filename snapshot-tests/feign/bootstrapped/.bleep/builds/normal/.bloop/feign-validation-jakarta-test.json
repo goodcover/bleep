@@ -15,6 +15,9 @@
       "feign-validation-jakarta"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core-test/builds/normal/test-classes",
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-validation-jakarta/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/classmate/1.7.1/classmate-1.7.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.3/jackson-core-2.22.3.jar",
@@ -56,9 +59,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/springframework/spring-context/7.0.9/spring-context-7.0.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/springframework/spring-core/7.0.9/spring-core-7.0.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/springframework/spring-expression/7.0.9/spring-expression-7.0.9.jar",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core-test/builds/normal/test-classes",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-validation-jakarta/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/core/src/test/resources",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/validation-jakarta/src/main/resources"

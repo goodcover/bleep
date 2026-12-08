@@ -12,12 +12,12 @@
       "play-exceptions"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-build-link/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-exceptions/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/io/methvin/directory-watcher/0.19.0/directory-watcher-0.19.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/net/java/dev/jna/jna/5.16.0/jna-5.16.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/playframework/play-file-watch/3.0.0-M4/play-file-watch-3.0.0-M4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
-      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-build-link/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-exceptions/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/playframework/sbt-build/core/play-exceptions/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/playframework/sbt-build/dev-mode/play-build-link/src/main/resources"
     ],
