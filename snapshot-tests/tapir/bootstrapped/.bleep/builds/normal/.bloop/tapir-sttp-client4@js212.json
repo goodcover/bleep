@@ -21,6 +21,8 @@
       "tapir-core@js212"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-client@js212/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@js212/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/co/fs2/fs2-core_sjs1_2.12/3.13.0/fs2-core_sjs1_2.12-3.13.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/softwaremill/magnolia1_2/magnolia_sjs1_2.12/1.1.14/magnolia_sjs1_2.12-1.1.14.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/softwaremill/sttp/client4/core_sjs1_2.12/4.0.26/core_sjs1_2.12-4.0.26.jar",
@@ -55,8 +57,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/cats-effect_sjs1_2.12/3.7.0/cats-effect_sjs1_2.12-3.7.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/cats-kernel_sjs1_2.12/2.13.0/cats-kernel_sjs1_2.12-2.13.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/cats-mtl_sjs1_2.12/1.6.0/cats-mtl_sjs1_2.12-1.6.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-client@js212/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@js212/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/client/core/src/main/protobuf",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/client/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/protobuf",

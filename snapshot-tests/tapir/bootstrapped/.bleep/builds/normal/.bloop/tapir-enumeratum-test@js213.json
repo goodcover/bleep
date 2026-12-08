@@ -22,6 +22,8 @@
       "tapir-enumeratum@js213"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@js213/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-enumeratum@js213/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/beachape/enumeratum-macros_sjs1_2.13/1.9.8/enumeratum-macros_sjs1_2.13-1.9.8.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/beachape/enumeratum_sjs1_2.13/1.9.8/enumeratum_sjs1_2.13-1.9.8.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/softwaremill/magnolia1_2/magnolia_sjs1_2.13/1.1.14/magnolia_sjs1_2.13-1.1.14.jar",
@@ -54,8 +56,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest-shouldmatchers_sjs1_2.13/3.2.18/scalatest-shouldmatchers_sjs1_2.13-3.2.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest-wordspec_sjs1_2.13/3.2.18/scalatest-wordspec_sjs1_2.13-3.2.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest_sjs1_2.13/3.2.18/scalatest_sjs1_2.13-3.2.18.jar",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@js213/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-enumeratum@js213/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/protobuf",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/integrations/enumeratum/src/main/protobuf",

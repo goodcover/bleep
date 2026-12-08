@@ -16,6 +16,10 @@
       "pekko-testkit@jvm213"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-actor@jvm213/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-actor@jvm213/generated-resources/scripts.CopyImportedGeneratedFiles",
+      "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-testkit@jvm213/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-testkit@jvm213/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<COURSIER>/https/repo1.maven.org/maven2/com/github/sbt/junit/jupiter-interface/0.19.0/jupiter-interface-0.19.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/typesafe/config/1.4.9/config-1.4.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/io/dropwizard/metrics/metrics-core/4.2.40/metrics-core-4.2.40.jar",
@@ -53,10 +57,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest-wordspec_2.13/3.2.20/scalatest-wordspec_2.13-3.2.20.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest_2.13/3.2.20/scalatest_2.13-3.2.20.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
-      "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-actor@jvm213/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-actor@jvm213/generated-resources/scripts.CopyImportedGeneratedFiles",
-      "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-testkit@jvm213/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/pekko/bootstrapped/.bleep/projects/pekko-testkit@jvm213/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<BLEEP_GIT>/snapshot-tests/pekko/sbt-build/actor/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/pekko/sbt-build/testkit/src/main/resources"
     ],

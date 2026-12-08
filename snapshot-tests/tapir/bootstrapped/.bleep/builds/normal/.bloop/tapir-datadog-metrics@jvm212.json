@@ -21,6 +21,8 @@
       "tapir-server@jvm212"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@jvm212/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-server@jvm212/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/datadoghq/java-dogstatsd-client/4.4.5/java-dogstatsd-client-4.4.5.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/github/jnr/jffi/1.2.23/jffi-1.2.23-native.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/github/jnr/jffi/1.2.23/jffi-1.2.23.jar",
@@ -41,8 +43,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/ow2/asm/asm-util/7.1/asm-util-7.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/ow2/asm/asm/7.1/asm-7.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala-library/2.12.21/scala-library-2.12.21.jar",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@jvm212/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-server@jvm212/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/protobuf",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/server/core/src/main/protobuf",

@@ -29,6 +29,11 @@
       "zio@js212"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/zio-internal-macros@js212/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/zio-stacktracer@js212/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/zio-stacktracer@js212/generated-resources/scripts.CopyImportedGeneratedFiles",
+      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/zio@js212/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/zio@js212/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<COURSIER>/https/repo1.maven.org/maven2/dev/zio/izumi-reflect-thirdparty-boopickle-shaded_sjs1_2.12/3.0.10/izumi-reflect-thirdparty-boopickle-shaded_sjs1_2.12-3.0.10.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/dev/zio/izumi-reflect_sjs1_2.12/3.0.10/izumi-reflect_sjs1_2.12-3.0.10.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-js/scala-js-macrotask-executor_sjs1_2.12/1.1.1/scala-js-macrotask-executor_sjs1_2.12-1.1.1.jar",
@@ -42,11 +47,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala-compiler/2.12.21/scala-compiler-2.12.21.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala-library/2.12.21/scala-library-2.12.21.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala-reflect/2.12.21/scala-reflect-2.12.21.jar",
-      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/zio-internal-macros@js212/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/zio-stacktracer@js212/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/zio-stacktracer@js212/generated-resources/scripts.CopyImportedGeneratedFiles",
-      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/zio@js212/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/zio@js212/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<BLEEP_GIT>/snapshot-tests/zio/sbt-build/core/js-jvm/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/zio/sbt-build/core/js-native/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/zio/sbt-build/core/js/src/main/resources",

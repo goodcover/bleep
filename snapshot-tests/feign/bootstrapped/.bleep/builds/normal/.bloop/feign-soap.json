@@ -14,6 +14,8 @@
       "feign-jaxb"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-jaxb/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/sun/activation/jakarta.activation/1.2.2/jakarta.activation-1.2.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/sun/xml/messaging/saaj/saaj-impl/1.5.3/saaj-impl-1.5.3.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/jakarta/xml/soap/jakarta.xml.soap-api/1.4.2/jakarta.xml.soap-api-1.4.2.jar",
@@ -23,8 +25,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/javax/xml/soap/javax.xml.soap-api/1.4.0/javax.xml.soap-api-1.4.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/javax/xml/ws/jaxws-api/2.3.1/jaxws-api-2.3.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/jvnet/staxex/stax-ex/1.8.3/stax-ex-1.8.3.jar",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-jaxb/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/jaxb/src/main/resources"
     ],

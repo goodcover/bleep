@@ -20,6 +20,7 @@
       "tapir-core@jvm212"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@jvm212/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/lihaoyi/geny_2.12/1.1.1/geny_2.12-1.1.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/lihaoyi/ujson_2.12/4.4.3/ujson_2.12-4.4.3.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/lihaoyi/upack_2.12/4.4.3/upack_2.12-4.4.3.jar",
@@ -31,7 +32,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/com/softwaremill/sttp/shared/core_2.12/1.5.2/core_2.12-1.5.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/softwaremill/sttp/shared/ws_2.12/1.5.2/ws_2.12-1.5.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala-library/2.12.21/scala-library-2.12.21.jar",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@jvm212/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/protobuf",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/resources"
     ],

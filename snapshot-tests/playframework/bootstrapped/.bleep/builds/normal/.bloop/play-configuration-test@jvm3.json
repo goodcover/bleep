@@ -14,6 +14,8 @@
       "play-exceptions"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-configuration@jvm3/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-exceptions/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/typesafe/config/1.4.4/config-1.4.4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
@@ -28,8 +30,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/specs2/specs2-fp_3/4.21.0/specs2-fp_3-4.21.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/specs2/specs2-junit_3/4.21.0/specs2-junit_3-4.21.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/specs2/specs2-matcher_3/4.21.0/specs2-matcher_3-4.21.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-configuration@jvm3/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/playframework/bootstrapped/.bleep/projects/play-exceptions/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/playframework/sbt-build/core/play-configuration/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/playframework/sbt-build/core/play-exceptions/src/main/resources"
     ],

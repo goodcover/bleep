@@ -13,6 +13,7 @@
       "feign-core"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/netflix/archaius/archaius-core/0.4.1/archaius-core-0.4.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/netflix/hystrix/hystrix-core/1.5.18/hystrix-core-1.5.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/commons-configuration/commons-configuration/1.8/commons-configuration-1.8.jar",
@@ -21,7 +22,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/io/reactivex/rxjava/1.2.0/rxjava-1.2.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/hdrhistogram/HdrHistogram/2.1.9/HdrHistogram-2.1.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.0/slf4j-api-1.7.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/core/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-hystrix/builds/normal",

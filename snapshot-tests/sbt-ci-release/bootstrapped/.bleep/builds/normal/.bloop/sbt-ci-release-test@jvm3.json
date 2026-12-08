@@ -14,6 +14,8 @@
       "sbt-ci-release@jvm3"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/sbt-ci-release/bootstrapped/.bleep/projects/sbt-ci-release@jvm3/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/sbt-ci-release/bootstrapped/.bleep/projects/sbt-ci-release@jvm3/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<COURSIER>/https/repo1.maven.org/maven2/com/eed3si9n/gigahorse-apache-http_3/0.9.4/gigahorse-apache-http_3-0.9.4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/eed3si9n/gigahorse-core_3/0.9.4/gigahorse-core_3-0.9.4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/eed3si9n/gigahorse-okhttp_3/0.7.0/gigahorse-okhttp_3-0.7.0.jar",
@@ -113,8 +115,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalameta/munit-diff_3/1.3.6/munit-diff_3-1.3.6.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalameta/munit_3/1.3.6/munit_3-1.3.6.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.28/slf4j-api-1.7.28.jar",
-      "<BLEEP_GIT>/snapshot-tests/sbt-ci-release/bootstrapped/.bleep/projects/sbt-ci-release@jvm3/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/sbt-ci-release/bootstrapped/.bleep/projects/sbt-ci-release@jvm3/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<BLEEP_GIT>/snapshot-tests/sbt-ci-release/sbt-build/plugin/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/sbt-ci-release/bootstrapped/.bleep/projects/sbt-ci-release-test@jvm3/builds/normal",

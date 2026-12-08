@@ -16,6 +16,9 @@
       "myapp"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/create-new-build/bootstrapped/.bleep/projects/myapp/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/create-new-build/bootstrapped/myapp/jvm/src/resources",
+      "<BLEEP_GIT>/snapshot-tests/create-new-build/bootstrapped/myapp/shared/src/resources",
       "<COURSIER>/https/repo1.maven.org/maven2/junit/junit/4.13.2/junit-4.13.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/hamcrest/hamcrest-core/1.3/hamcrest-core-1.3.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/portable-scala/portable-scala-reflect_2.13/1.1.3/portable-scala-reflect_2.13-1.1.3.jar",
@@ -24,10 +27,7 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-sbt/test-interface/1.0/test-interface-1.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalameta/junit-interface/1.3.4/junit-interface-1.3.4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalameta/munit-diff_3/1.3.4/munit-diff_3-1.3.4.jar",
-      "<COURSIER>/https/repo1.maven.org/maven2/org/scalameta/munit_3/1.3.4/munit_3-1.3.4.jar",
-      "<BLEEP_GIT>/snapshot-tests/create-new-build/bootstrapped/.bleep/projects/myapp/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/create-new-build/bootstrapped/myapp/jvm/src/resources",
-      "<BLEEP_GIT>/snapshot-tests/create-new-build/bootstrapped/myapp/shared/src/resources"
+      "<COURSIER>/https/repo1.maven.org/maven2/org/scalameta/munit_3/1.3.4/munit_3-1.3.4.jar"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/create-new-build/bootstrapped/.bleep/projects/myapp-test/builds/normal",
     "classesDir": "<BLEEP_GIT>/snapshot-tests/create-new-build/bootstrapped/.bleep/projects/myapp-test/builds/normal/test-classes",

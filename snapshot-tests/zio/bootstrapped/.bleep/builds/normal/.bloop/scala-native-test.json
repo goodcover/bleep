@@ -14,6 +14,7 @@
       "scala-native"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/scala-native/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/dev/zio/izumi-reflect-thirdparty-boopickle-shaded_2.13/3.0.9/izumi-reflect-thirdparty-boopickle-shaded_2.13-3.0.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/dev/zio/izumi-reflect_2.13/3.0.9/izumi-reflect_2.13-3.0.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/dev/zio/zio-internal-macros_2.13/2.1.25/zio-internal-macros_2.13-2.1.25.jar",
@@ -26,7 +27,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/modules/scala-collection-compat_2.13/2.14.0/scala-collection-compat_2.13-2.14.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.18/scala-library-2.13.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-sbt/test-interface/1.0/test-interface-1.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/scala-native/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/zio/sbt-build/zio-examples/scala-native/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/scala-native-test/builds/normal",
