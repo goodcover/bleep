@@ -41,7 +41,7 @@ class SourcegenInputsTest extends AnyFunSuite with Matchers {
   private val testJvm: model.Jvm = model.Jvm("temurin:17", None)
 
   /** [[Digests.of]] for `build`, with this suite's standard replacements. */
-  private def digestsOf(build: model.Build, buildPaths: BuildPaths): Digests = Digests.of(build, buildPaths, replacementsFor(buildPaths))
+  private def digestsOf(build: model.Build, buildPaths: BuildPaths): Digests = Digests.of(build, buildPaths, replacementsFor(buildPaths), systemJdkHome = None)
 
   /** `name`'s hex digest from `digests`, unwrapping the `Either` — every fixture in this file has a real `jvm:`. */
   private def hex(digests: Digests, name: model.CrossProjectName): String =

@@ -8,6 +8,16 @@ import scala.concurrent.duration.Duration
 import scala.concurrent.{Await, ExecutionContext}
 
 case class ResolvedJvm(jvm: model.Jvm, javaBin: Path) {
+  def javaHome: Path = {
+    val resolved = if (Files.exists(javaBin)) javaBin.toRealPath() else javaBin.toAbsolutePath.normalize()
+    val binDir = Option(resolved.getParent).getOrElse(
+      throw new IllegalStateException(s"Cannot determine JDK home from java binary path: $resolved")
+    )
+    Option(binDir.getParent).getOrElse(
+      throw new IllegalStateException(s"Cannot determine JDK home from java binary path: $resolved")
+    )
+  }
+
   override def toString: String = super.toString
 }
 

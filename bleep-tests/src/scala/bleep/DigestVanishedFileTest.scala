@@ -63,6 +63,7 @@ class DigestVanishedFileTest extends AnyFunSuite with Matchers {
         build,
         buildPaths,
         replacementsFor(buildPaths),
+        systemJdkHome = None,
         onBeforeRead = file => if (file == targetFile) Files.delete(file)
       )
 
@@ -89,7 +90,7 @@ class DigestVanishedFileTest extends AnyFunSuite with Matchers {
           val p = model.Project.empty.copy(sources = model.JsonSet(SortedSet(RelPath.force("src"))))
           val build = makeBuild("a" -> p)
           val buildPaths = BuildPaths(workspace, BuildLoader.inDirectory(workspace), model.BuildVariant.Normal)
-          val digests = Digests.of(build, buildPaths, replacementsFor(buildPaths))
+          val digests = Digests.of(build, buildPaths, replacementsFor(buildPaths), systemJdkHome = None)
 
           the[AccessDeniedException] thrownBy digests.project(cpn("a"))
         } finally Files.setPosixFilePermissions(unreadable, PosixFilePermissions.fromString("rw-------")) // restore, so deleteRecursively can clean up

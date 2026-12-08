@@ -26,7 +26,7 @@ class SourcegenStalenessTest extends AnyFunSuite with Matchers {
 
   private def replacementsFor(buildPaths: BuildPaths): model.Replacements = model.Replacements.paths(buildPaths.buildDir, UserPaths.fromAppDirs)
 
-  private def digestsOf(build: model.Build, buildPaths: BuildPaths): Digests = Digests.of(build, buildPaths, replacementsFor(buildPaths))
+  private def digestsOf(build: model.Build, buildPaths: BuildPaths): Digests = Digests.of(build, buildPaths, replacementsFor(buildPaths), systemJdkHome = None)
 
   private def makeBuild(projects: (String, model.Project)*): model.Build.Exploded =
     model.Build.Exploded(

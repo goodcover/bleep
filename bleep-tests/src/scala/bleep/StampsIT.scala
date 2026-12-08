@@ -130,7 +130,7 @@ class StampsIT extends IntegrationTestHarness {
     assert(stamp.getProperty("dynver") == PublishVersion.resolve(PublishVersion.Dynver, ws.root, assertRelease = false).orThrow)
     assert(
       stamp.getProperty("project-digest") == Digests
-        .of(started.build, started.buildPaths, started.replacements)
+        .of(started)
         .project(lib)
         .fold(e => fail(s"unexpected digest failure: $e"), _.hex)
     )
