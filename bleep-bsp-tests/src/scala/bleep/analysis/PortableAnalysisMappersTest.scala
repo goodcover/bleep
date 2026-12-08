@@ -316,7 +316,7 @@ class PortableAnalysisMappersTest extends AnyFunSuite with Matchers {
         written.toString.replace('\\', '/') shouldBe "${LIB}/maven/org/example/bar/2.0/bar-2.0.jar"
 
         val localLibsB = PortableAnalysisMappers.collectLocalLibPaths(List(jarB), Nil)
-        val readMapperB = PortableAnalysisMappers.readMapper(buildDirB, None, localLibsB)
+        val readMapperB = PortableAnalysisMappers.readMapper(buildDirB, localLibsB)
         readMapperB.mapClasspathEntry(written) shouldBe jarB
 
         val fcB = PortableAnalysisMappers.fileConverter(buildDirB, localLibsB)
@@ -347,7 +347,7 @@ class PortableAnalysisMappersTest extends AnyFunSuite with Matchers {
         writtenMacro shouldBe "-Xmacro-settings:root=${BASE}/sub"
 
         val localLibsB = PortableAnalysisMappers.collectLocalLibPaths(Nil, List(s"-Xplugin:$plugin1B:$plugin2B"))
-        val readMapperB = PortableAnalysisMappers.readMapper(buildDirB, None, localLibsB)
+        val readMapperB = PortableAnalysisMappers.readMapper(buildDirB, localLibsB)
 
         readMapperB.mapScalacOption(writtenPlugin) shouldBe s"-Xplugin:$plugin1B:$plugin2B"
         readMapperB.mapScalacOption(writtenMacro) shouldBe s"-Xmacro-settings:root=${buildDirB.resolve("sub")}"
@@ -355,30 +355,33 @@ class PortableAnalysisMappersTest extends AnyFunSuite with Matchers {
     }
   }
 
-  test("canonicalizeClasspathHash keeps outputDir first and sorts remaining entries by canonical virtual ID") {
-    withTempBuildDir("cp-order") { buildDir =>
-      val coursierCache = PortableAnalysisMappers.coursierCacheDir
-      val outDir = buildDir.resolve(".bleep/builds/normal/.bloop/b/classes")
-      val depClasses = buildDir.resolve(".bleep/builds/normal/.bloop/a/classes")
-      val libJar = coursierCache.resolve("https/repo1.maven.org/maven2/org/example/z/1.0/z-1.0.jar")
+  test("PathsByUsage.sortedDistinctBy(PortablePaths.canonicalKey) orders classpaths identically across checkout paths and mirrors") {
+    val buildDirA = Path.of("/Users/alice/projects/repo")
+    val buildDirB = Path.of("/zzz/workspace/source")
+    val coursierCache = PortablePaths.coursierCacheDir
 
-      val unordered = Array(
-        xsbti.compile.FileHash.of(libJar, 1),
-        xsbti.compile.FileHash.of(outDir, 2),
-        xsbti.compile.FileHash.of(depClasses, 3)
-      )
-      val miniOptions = xsbti.compile.MiniOptions.of(unordered, Array.empty, Array.empty)
-      val miniSetup = xsbti.compile.MiniSetup.of(
-        sbt.internal.inc.CompileOutput(outDir),
-        miniOptions,
-        "3.9.0",
-        xsbti.compile.CompileOrder.Mixed,
-        true,
-        Array.empty
-      )
+    val entriesA = List(
+      bleep.PathsByUsage.Entry(coursierCache.resolve("https/repo1.maven.org/maven2/org/example/z/1.0/z-1.0.jar"), bleep.Usage.Compile),
+      bleep.PathsByUsage.Entry(buildDirA.resolve(".bleep/builds/normal/.bloop/b/classes"), bleep.Usage.Compile),
+      bleep.PathsByUsage.Entry(buildDirA.resolve(".bleep/builds/normal/.bloop/a/classes"), bleep.Usage.Compile),
+      bleep.PathsByUsage.Entry(coursierCache.resolve("https/repo1.maven.org/maven2/com/acme/a/1.0/a-1.0.jar"), bleep.Usage.Compile)
+    )
+    val entriesB = List(
+      bleep.PathsByUsage.Entry(coursierCache.resolve("http/ci@mirror.internal:8080/maven-all/org/example/z/1.0/z-1.0.jar"), bleep.Usage.Compile),
+      bleep.PathsByUsage.Entry(buildDirB.resolve(".bleep/builds/normal/.bloop/b/classes"), bleep.Usage.Compile),
+      bleep.PathsByUsage.Entry(buildDirB.resolve(".bleep/builds/normal/.bloop/a/classes"), bleep.Usage.Compile),
+      bleep.PathsByUsage.Entry(coursierCache.resolve("http/ci@mirror.internal:8080/releases/com/acme/a/1.0/a-1.0.jar"), bleep.Usage.Compile)
+    )
 
-      val canonical = PortableAnalysisMappers.canonicalizeClasspathHash(miniSetup, buildDir, Some(outDir))
-      canonical.options.classpathHash.map(_.file()).toList shouldBe List(outDir, depClasses, libJar)
-    }
+    val orderedA = bleep.PathsByUsage.sortedDistinctBy(entriesA)(p => PortablePaths.canonicalKey(p, buildDirA))(bleep.Usage.Compile)
+    val orderedB = bleep.PathsByUsage.sortedDistinctBy(entriesB)(p => PortablePaths.canonicalKey(p, buildDirB))(bleep.Usage.Compile)
+
+    orderedA.map(p => PortablePaths.canonicalKey(p, buildDirA)) shouldBe orderedB.map(p => PortablePaths.canonicalKey(p, buildDirB))
+    orderedA.map(p => PortablePaths.canonicalKey(p, buildDirA)) shouldBe List(
+      "${BASE}/.bleep/builds/normal/.bloop/a/classes",
+      "${BASE}/.bleep/builds/normal/.bloop/b/classes",
+      "${LIB}/maven/com/acme/a/1.0/a-1.0.jar",
+      "${LIB}/maven/org/example/z/1.0/z-1.0.jar"
+    )
   }
 }
