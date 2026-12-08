@@ -108,29 +108,105 @@ object TestRunner {
       sharing = options.sharing
     )
 
-    executor.acquire(request).use { jvm =>
-      // Recorded here rather than in the pool because this is the only place that knows both which JVM was handed out and what is about to run on it. The pid
-      // joins these to the fork_start/fork_end pair, which is what lets a test run be reconstructed: which suites shared a JVM, and which JVM was killed
-      // under which suite.
-      val startedAt = System.currentTimeMillis()
-      IO(BspMetrics.recordSuiteScheduled(jvm.pid, project.value, suiteName, selection.displayName)).attempt >>
-        executeWithIdleTimeout(
-          project = project,
-          suiteName = suiteName,
-          selection = selection,
-          jvm = jvm,
-          eventQueue = eventQueue,
-          testArgs = options.testArgs,
-          idleTimeout = options.idleTimeout,
-          resolveSourcePath = resolveSourcePath,
-          killSignal = killSignal
-        ).flatTap { result =>
-          IO(
-            BspMetrics
-              .recordSuiteFinished(jvm.pid, project.value, suiteName, System.currentTimeMillis() - startedAt, result.getClass.getSimpleName.stripSuffix("$"))
-          ).attempt
-        }
-    }
+    executor.acquire(request).use(jvm => runInSession(project, suiteName, selection, jvm, eventQueue, options, resolveSourcePath, killSignal))
+  }
+
+  private def runInSession(
+      project: CrossProjectName,
+      suiteName: String,
+      selection: FrameworkSelection,
+      jvm: TestSession,
+      eventQueue: Queue[IO, Option[TaskDag.DagEvent]],
+      options: Options,
+      resolveSourcePath: String => Option[String],
+      killSignal: Deferred[IO, KillReason]
+  ): IO[TaskDag.TaskResult] = IO.defer {
+    // Recorded here rather than in the pool because this is the only place that knows both which JVM was handed out and what is about to run on it. The pid
+    // joins these to the fork_start/fork_end pair, which is what lets a test run be reconstructed: which suites shared a JVM, and which JVM was killed
+    // under which suite.
+    val startedAt = System.currentTimeMillis()
+    IO(BspMetrics.recordSuiteScheduled(jvm.pid, project.value, suiteName, selection.displayName)).attempt >>
+      executeWithIdleTimeout(
+        project = project,
+        suiteName = suiteName,
+        selection = selection,
+        jvm = jvm,
+        eventQueue = eventQueue,
+        testArgs = options.testArgs,
+        idleTimeout = options.idleTimeout,
+        resolveSourcePath = resolveSourcePath,
+        killSignal = killSignal
+      ).flatTap { result =>
+        IO(
+          BspMetrics
+            .recordSuiteFinished(jvm.pid, project.value, suiteName, System.currentTimeMillis() - startedAt, result.getClass.getSimpleName.stripSuffix("$"))
+        ).attempt
+      }
+  }
+
+  /** Run a project's sbt-interface suites concurrently on a single shared fork (`testFork: per-project-concurrent`).
+    *
+    * Holds one project-level `SessionSharing.Shared` lease for the full duration of the project's suites (including gaps between waves) so shared JVM state
+    * stays alive, while dispatching up to `parallelism` independent `RunSuite` commands concurrently.
+    */
+  def runConcurrentShared(
+      project: CrossProjectName,
+      suites: List[(SuiteName, FrameworkSelection)],
+      parallelism: Int,
+      classpath: List[Path],
+      executor: TestExecutor,
+      eventQueue: Queue[IO, Option[TaskDag.DagEvent]],
+      options: Options,
+      resolveSourcePath: String => Option[String],
+      killSignal: Deferred[IO, KillReason]
+  ): IO[TaskDag.TaskResult] = {
+    val runnerClass = "bleep.testing.runner.ForkedTestRunner"
+    val request = TestSessionRequest(
+      label = s"${project.value} (shared concurrent batch of ${suites.size})",
+      classpath = classpath,
+      jvmOptions = options.jvmOptions,
+      defaultHeapMb = options.defaultHeapMb,
+      runnerClass = runnerClass,
+      environment = options.environment,
+      workingDirectory = options.workingDirectory,
+      sharing = SessionSharing.Shared(project.value)
+    )
+    executor
+      .acquire(request)
+      .use { jvm =>
+        fs2.Stream
+          .emits(suites)
+          .covary[IO]
+          .parEvalMapUnordered(math.max(1, parallelism)) { case (name, framework) =>
+            val task = TaskDag.TestSuiteTask(project, name, framework, Set.empty)
+            for {
+              start <- IO.realTime.map(_.toMillis)
+              _ <- eventQueue.offer(Some(TaskDag.DagEvent.TaskStarted(task, start)))
+              result <- killSignal.tryGet
+                .flatMap {
+                  case Some(reason) => IO.pure(TaskDag.TaskResult.Killed(reason))
+                  case None         =>
+                    jvm.isAlive.flatMap {
+                      case true  => runInSession(project, name.value, framework, jvm, eventQueue, options, resolveSourcePath, killSignal)
+                      case false => IO.pure(TaskDag.TaskResult.Error("the shared test worker exited", ProcessExit.Unknown))
+                    }
+                }
+                .handleError(e => TaskDag.TaskResult.Error(Option(e.getMessage).getOrElse(e.getClass.getName), ProcessExit.Unknown))
+              end <- IO.realTime.map(_.toMillis)
+              _ <- eventQueue.offer(Some(TaskDag.DagEvent.TaskFinished(task, result, end - start, end)))
+            } yield result
+          }
+          .compile
+          .toList
+          .map(_.find(_ != TaskDag.TaskResult.Success).getOrElse(TaskDag.TaskResult.Success))
+      }
+      .handleErrorWith { e =>
+        val msg = Option(e.getMessage).getOrElse(e.getClass.getName)
+        val ts = System.currentTimeMillis()
+        suites.traverse_ { case (suite, _) =>
+          eventQueue.offer(Some(TaskDag.DagEvent.SuiteFinished(project, suite, SuiteOutcome.Errored(msg, None), 0L, ts)))
+        } >> IO.raiseError(e)
+      }
   }
 
   /** Run a whole project's JUnit suites as ONE batched execution.

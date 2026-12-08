@@ -11,6 +11,10 @@ import io.circe.{Decoder, DecodingFailure, Encoder}
   *     project's JUnit classes at once inside the one fork. sbt-interface frameworks (ScalaTest, MUnit, utest, Specs2, ScalaCheck, weaver, …) always run
   *     sequentially in this mode — they share one `Runner` and have no lock-aware scheduler, so concurrency in a shared JVM is unsafe; use [[PerSuite]] for
   *     concurrent sbt suites.
+  *   - [[PerProjectConcurrent]] runs every one of the project's suites in a single forked JVM like [[PerProject]], but also opts sbt-interface frameworks into
+  *     running up to `maxConcurrentSuites` suites concurrently inside that one shared fork (one `RunSuite` per suite). Use this when a project's sbt test
+  *     framework (such as MUnit or ZIO Test) and suites are thread-safe in a shared JVM and benefit from sharing a single JVM and fixture lifecycle. Frameworks
+  *     that require an isolated fork (`FrameworkSelection.needsIsolatedFork`) still run in their own fork.
   *   - [[PerSuite]] forks a JVM per suite, pooled by classpath. Suites are isolated by the operating system: one that calls `System.exit`, wedges a thread or
   *     corrupts a static kills a process bleep can replace. `maxConcurrentSuites` then bounds how many such forks run at once (unset = unbounded; the
   *     machine-wide governor still caps the total). This is how you run sbt suites concurrently — every framework, isolated.
@@ -20,8 +24,9 @@ sealed abstract class TestForkMode(val value: String)
 object TestForkMode {
   case object PerSuite extends TestForkMode("per-suite")
   case object PerProject extends TestForkMode("per-project")
+  case object PerProjectConcurrent extends TestForkMode("per-project-concurrent")
 
-  val All: List[TestForkMode] = List(PerSuite, PerProject)
+  val All: List[TestForkMode] = List(PerSuite, PerProject, PerProjectConcurrent)
   val byName: Map[String, TestForkMode] = All.map(x => x.value -> x).toMap
 
   def fromString(str: String): Either[String, TestForkMode] =
