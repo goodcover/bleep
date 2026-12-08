@@ -42,8 +42,14 @@ object PathsByUsage {
     * Where a path was tagged twice the narrowest usage wins — if anything says the compiler sees it, the compiler sees it.
     */
   def sortedDistinct(entries: IterableOnce[Entry]): PathsByUsage =
+    sortedDistinctBy(entries)(identity)
+
+  /** Like [[sortedDistinct]], but ordered by a caller-supplied key (such as a portable virtual path key so classpath order does not depend on checkout path or
+    * mirror URL) instead of raw OS [[Path]].
+    */
+  def sortedDistinctBy[K: Ordering](entries: IterableOnce[Entry])(key: Path => K): PathsByUsage =
     PathsByUsage(
-      entries.iterator.toList.groupBy(_.path).values.map(_.minBy(e => Usage.rank(e.usage))).toList.sortBy(_.path)
+      entries.iterator.toList.groupBy(_.path).values.map(_.minBy(e => Usage.rank(e.usage))).toList.sortBy(e => key(e.path))
     )
 
   implicit val entryEncoder: Encoder[Entry] = deriveEncoder

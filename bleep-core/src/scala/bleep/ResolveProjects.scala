@@ -506,11 +506,11 @@ object ResolveProjects {
         resolvedRuntimeDependencies.detailedArtifacts.collect { case (dep, _, _, file) if !compiled(dep.module) => file.toPath }.toSet
       }
     val classPath: PathsByUsage =
-      PathsByUsage.sortedDistinct(
+      PathsByUsage.sortedDistinctBy(
         allTransitiveResolved.values.flatMap(x => PathsByUsage.Entry(x.classesDir, Usage.Compile) :: x.resources.entries) ++
           resolvedRuntimeDependencies.jars.map(jar => PathsByUsage.Entry(jar, if (runtimeOnlyJars(jar)) Usage.Runtime else Usage.Compile)) ++
           unmanagedJars.map(PathsByUsage.Entry(_, Usage.Compile))
-      )
+      )(p => bleep.analysis.PortablePaths.canonicalKey(p, pre.buildPaths.buildDir))
 
     // Annotation-processor wiring is split between this function and the AP DAG task:
     //   - For default-off projects (no scanForAnnotationProcessors and no annotationProcessors),
