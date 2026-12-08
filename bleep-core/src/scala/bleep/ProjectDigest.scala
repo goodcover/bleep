@@ -6,7 +6,6 @@ import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.{FileVisitResult, Files, NoSuchFileException, Path, SimpleFileVisitor}
 import java.security.MessageDigest
 import scala.collection.mutable
-import scala.jdk.StreamConverters.*
 
 /** A project's content digest, hex-encoded SHA-256 — the remote-cache key. See [[Digests]] for how one is computed. */
 final case class ProjectDigest(hex: String)
@@ -308,9 +307,15 @@ object Digests {
           }
           true
         } else {
-          // Nothing tracked under `dir` at `ref`. Safe only if the directory is genuinely empty right now too — otherwise its current content is
-          // untracked/generated, and substituting it here would mislabel current bytes as historical ones.
-          val hasAnyFileNow = scala.util.Using.resource(Files.walk(dir))(_.toScala(List)).exists(Files.isRegularFile(_))
+          // Nothing tracked under `dir` at `ref`. Safe only if the working-tree computation (`hashFilesystem`) would also see no files here — ignoring
+          // gitignored content via `gitLsFilesUnder`, and falling back to a nested-repo-safe walk only when there is no git repo at all. Otherwise its current
+          // content is real untracked content, and substituting it here would mislabel current bytes as historical ones.
+          val hasAnyFileNow = gitLsFilesUnder(buildDir, dir) match {
+            case Some(repoRelPaths) =>
+              repoRelPaths.exists(repoRelPath => Files.isRegularFile(buildDir.resolve(repoRelPath)))
+            case None =>
+              walkIgnoringNestedRepos(dir).nonEmpty
+          }
           !hasAnyFileNow
         }
       }
