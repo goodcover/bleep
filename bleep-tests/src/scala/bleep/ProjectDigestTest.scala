@@ -1089,4 +1089,44 @@ class ProjectDigestTest extends AnyFunSuite with Matchers {
       stamped shouldBe plain
     } finally deleteRecursively(workspace)
   }
+
+  test("Digests.at ignores gitignored-only directories consistently with Digests.of") {
+    val workspace = Files.createTempDirectory("bleep-digest-gitignored-at-ref-")
+    try {
+      gitInit(workspace)
+      Files.writeString(workspace.resolve(".gitignore"), ".ignored-dir\n")
+      val appSrc = workspace.resolve("app/src/scala")
+      Files.createDirectories(appSrc)
+      Files.writeString(appSrc.resolve("App.scala"), "object App")
+      gitCommitAll(workspace)
+      val commit1 = currentCommit(workspace)
+
+      // Files inside a gitignored source dir (e.g. a build-tool-synced codegen script directory under `.bleep/`)
+      // are ignored by `Digests.of` via `git ls-files --exclude-standard`; `Digests.at` must treat them the same
+      // way rather than refusing the project and every downstream sourcegen consumer.
+      val ignoredDir = workspace.resolve(".ignored-dir/codegen")
+      Files.createDirectories(ignoredDir)
+      Files.writeString(ignoredDir.resolve("Gen.scala"), "object Gen")
+
+      val codegenProj = model.Project.empty.copy(
+        folder = Some(RelPath.force(".")),
+        sources = model.JsonSet(SortedSet(RelPath.force(".ignored-dir/codegen")))
+      )
+      val appProj = model.Project.empty.copy(
+        sources = model.JsonSet(SortedSet(RelPath.force("src/scala"))),
+        sourcegen = model.JsonSet(
+          model.ScriptDef.Main(cpn("codegen"), "Gen", model.JsonSet.empty, model.JsonSet.empty, description = None): model.ScriptDef
+        )
+      )
+      val build = makeBuild("codegen" -> codegenProj, "app" -> appProj)
+      val buildPaths = BuildPaths(workspace, BuildLoader.inDirectory(workspace), model.BuildVariant.Normal)
+
+      val expectedCodegen = hex(digestsOf(build, buildPaths), cpn("codegen"))
+      val expectedApp = hex(digestsOf(build, buildPaths), cpn("app"))
+
+      val atCommit1 = digestsAt(build, buildPaths, commit1)
+      hexAt(atCommit1, cpn("codegen")) shouldBe Some(expectedCodegen)
+      hexAt(atCommit1, cpn("app")) shouldBe Some(expectedApp)
+    } finally deleteRecursively(workspace)
+  }
 }
