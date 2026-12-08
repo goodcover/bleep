@@ -445,9 +445,6 @@ object RemoteCache {
     if (prefix.isEmpty) key else s"$prefix/$key"
   }
 
-  private def hasAnyFile(dir: Path): Boolean =
-    Files.isDirectory(dir) && scala.util.Using.resource(Files.list(dir))(_.findAny().isPresent)
-
   /** Every `(consumer, declaration)` pair among `consumers`, paired with its current generator digest — shared by [[pullSourcegenOutputs]] and
     * [[pushSourcegenOutputs]]. A vanished file mid-digest-walk fails loudly rather than silently dropping the declaration from the cache sweep: a generator
     * digest this can't resolve is a generator digest [[cacheKey]]/[[sourcegenCacheKey]] can't be computed from either.
@@ -473,6 +470,9 @@ object RemoteCache {
     * one. Run before any project's own classes are pulled, so a subsequent compile never has to run a (possibly slow) generator locally just to produce output
     * the cache already has.
     *
+    * Records [[SourcegenState]] for each restored declaration under [[SourcegenLock]] so the following compile's [[bleep.bsp.SourceGenRunner]] sees
+    * [[SourcegenState.Fresh]] and skips re-running the generator (including declarations whose verified output is empty, `hadOutput = false`).
+    *
     * One level down from [[Pull]]'s own per-project loop, and simpler: there is no seed variant, since there is no Zinc-style incremental reconciliation for
     * raw generated files to lean on — a digest either matches exactly or the cache missed.
     */
@@ -494,23 +494,46 @@ object RemoteCache {
 
     entries.foreach { case ((consumer, script), digest) =>
       futures.add(executor.submit((() => {
+        val ref = SourcegenRef(consumer, script)
+        val consumerPaths = started.projectPaths(consumer)
         val sourcesDir = started.buildPaths.generatedSourcesDir(consumer, script.main)
         val resourcesDir = started.buildPaths.generatedResourcesDir(consumer, script.main)
 
-        if (hasAnyFile(sourcesDir) || hasAnyFile(resourcesDir)) {
-          already.incrementAndGet(): Unit
-        } else {
-          val key = sourcegenCacheKey(prefix, consumer, script.main, digest)
-          if (client.headObject(key)) {
-            val archive = client.getObject(key)
-            TarGz.unpack(archive, started.buildPaths.crossProjectDir(consumer))
-            hit.incrementAndGet(): Unit
-            started.logger.info(s"${consumer.value}: pulled sourcegen output for ${script.main} from cache (${archive.length / 1024}KB)")
-          } else {
-            missed.incrementAndGet(): Unit
-            started.logger.debug(s"${consumer.value}: sourcegen output for ${script.main} not in cache")
+        SourcegenLock
+          .acquire(
+            buildPaths = started.buildPaths,
+            consumer = consumer,
+            mode = ProjectLock.LockMode.Exclusive,
+            timeout = LockTimeout,
+            onContention = () => started.logger.info(s"${consumer.value}: remote-cache pull waiting for sourcegen lock"),
+            operation = "remote-cache pull sourcegen"
+          )
+          .use { _ =>
+            IO {
+              SourcegenState.read(started.buildPaths, consumerPaths, digests, ref) match {
+                case Left(DigestError.FileVanished(path)) =>
+                  throw new BleepException.Text(s"${consumer.value}: file vanished while checking sourcegen state for ${script.main}: $path")
+                case Right(_: SourcegenState.Fresh) =>
+                  already.incrementAndGet(): Unit
+                case Right(_: SourcegenState.Stale) =>
+                  val key = sourcegenCacheKey(prefix, consumer, script.main, digest)
+                  if (client.headObject(key)) {
+                    val archive = client.getObject(key)
+                    if (Files.exists(sourcesDir)) internal.FileUtils.deleteDirectory(sourcesDir)
+                    if (Files.exists(resourcesDir)) internal.FileUtils.deleteDirectory(resourcesDir)
+                    TarGz.unpack(archive, started.buildPaths.crossProjectDir(consumer))
+                    val hadOutput = SourcegenState.outputPresent(consumerPaths, script)
+                    SourcegenState.record(started.buildPaths, ref, GeneratorDigest(digest), hadOutput)
+                    hit.incrementAndGet(): Unit
+                    started.logger.info(s"${consumer.value}: pulled sourcegen output for ${script.main} from cache (${archive.length / 1024}KB)")
+                  } else {
+                    missed.incrementAndGet(): Unit
+                    started.logger.debug(s"${consumer.value}: sourcegen output for ${script.main} not in cache")
+                  }
+              }
+            }
           }
-        }
+          .unsafeRunSync()
       }): Runnable))
     }
 
@@ -520,9 +543,10 @@ object RemoteCache {
     (hit.get(), already.get(), missed.get())
   }
 
-  /** Push every sourcegen declaration's output already generated locally, for every project in `consumers` that declares one — the write side of
-    * [[pullSourcegenOutputs]]. A declaration whose output was never generated locally is skipped, not an error: `push` is normally run right after a real
-    * compile, so this is simply the case where nothing in the build actually needed that generator this time.
+  /** Push every sourcegen declaration's output that is verified [[SourcegenState.Fresh]] locally, for every project in `consumers` that declares one — the
+    * write side of [[pullSourcegenOutputs]]. A declaration whose output was never generated locally (or is stale relative to its current digest) is skipped,
+    * not an error: `push` is normally run right after a real compile, so this is simply the case where nothing in the build actually needed that generator this
+    * time. Verified empty-output declarations (`hadOutput = false`) are pushed as empty archives so cold pulls can also record them [[SourcegenState.Fresh]].
     */
   private def pushSourcegenOutputs(
       started: Started,
@@ -543,22 +567,43 @@ object RemoteCache {
 
     entries.foreach { case ((consumer, script), digest) =>
       futures.add(executor.submit((() => {
+        val ref = SourcegenRef(consumer, script)
+        val consumerPaths = started.projectPaths(consumer)
         val sourcesDir = started.buildPaths.generatedSourcesDir(consumer, script.main)
         val resourcesDir = started.buildPaths.generatedResourcesDir(consumer, script.main)
         val key = sourcegenCacheKey(prefix, consumer, script.main, digest)
 
-        if (!hasAnyFile(sourcesDir) && !hasAnyFile(resourcesDir)) {
-          notGenerated.incrementAndGet(): Unit
-          started.logger.debug(s"${consumer.value}: sourcegen output for ${script.main} not generated, skipping")
-        } else if (!force && client.headObject(key)) {
-          skipped.incrementAndGet(): Unit
-          started.logger.debug(s"${consumer.value}: sourcegen output for ${script.main} already in cache")
-        } else {
-          val archive = TarGz.pack(started.buildPaths.crossProjectDir(consumer), p => p.startsWith(sourcesDir) || p.startsWith(resourcesDir))
-          client.putObject(key, archive)
-          pushed.incrementAndGet(): Unit
-          started.logger.info(s"${consumer.value}: pushed sourcegen output for ${script.main} to cache (${archive.length / 1024}KB)")
-        }
+        SourcegenLock
+          .acquire(
+            buildPaths = started.buildPaths,
+            consumer = consumer,
+            mode = ProjectLock.LockMode.Shared,
+            timeout = LockTimeout,
+            onContention = () => started.logger.info(s"${consumer.value}: remote-cache push waiting for sourcegen lock"),
+            operation = "remote-cache push sourcegen"
+          )
+          .use { _ =>
+            IO {
+              SourcegenState.read(started.buildPaths, consumerPaths, digests, ref) match {
+                case Left(DigestError.FileVanished(path)) =>
+                  throw new BleepException.Text(s"${consumer.value}: file vanished while checking sourcegen state for ${script.main}: $path")
+                case Right(_: SourcegenState.Stale) =>
+                  notGenerated.incrementAndGet(): Unit
+                  started.logger.debug(s"${consumer.value}: sourcegen output for ${script.main} not generated or stale, skipping")
+                case Right(_: SourcegenState.Fresh) =>
+                  if (!force && client.headObject(key)) {
+                    skipped.incrementAndGet(): Unit
+                    started.logger.debug(s"${consumer.value}: sourcegen output for ${script.main} already in cache")
+                  } else {
+                    val archive = TarGz.pack(started.buildPaths.crossProjectDir(consumer), p => p.startsWith(sourcesDir) || p.startsWith(resourcesDir))
+                    client.putObject(key, archive)
+                    pushed.incrementAndGet(): Unit
+                    started.logger.info(s"${consumer.value}: pushed sourcegen output for ${script.main} to cache (${archive.length / 1024}KB)")
+                  }
+              }
+            }
+          }
+          .unsafeRunSync()
       }): Runnable))
     }
 
