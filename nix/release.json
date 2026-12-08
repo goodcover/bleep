@@ -1,8 +1,8 @@
 {
-  "version": "1.0.0-M16-gc.1",
+  "version": "1.0.0-M16-gc.4",
   "hashes": {
-    "x86_64-linux": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-    "aarch64-linux": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-    "aarch64-darwin": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    "x86_64-linux": "sha256-ipd87vMY23fVRHNCe9mEHbqZf06wJ05cxZhBLN/dEOs=",
+    "aarch64-linux": "sha256-/+FeNQzXP3e3CdtZG6TPpRJwCmM0L3DTu8HZnqwPm0g=",
+    "aarch64-darwin": "sha256-6xjTIAl2yjX7PDgko/1jnXWfGoX+HD2KZWy+G/VYOI8="
   }
 }

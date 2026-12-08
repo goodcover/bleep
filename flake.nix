@@ -33,7 +33,7 @@
           nativeBuildInputs = [
             pkgs.makeWrapper
             pkgs.installShellFiles
-          ] ++ pkgs.lib.optionals pkgs.stdenv.isLinux [
+          ] ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [
             pkgs.autoPatchelfHook
             pkgs.zlib
           ];
@@ -55,7 +55,7 @@
             runHook postInstall
           '';
 
-          postFixup = pkgs.lib.optionalString pkgs.stdenv.isLinux ''
+          postFixup = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
             autoPatchelf "$out"
           '' + ''
             mkdir -p temp
