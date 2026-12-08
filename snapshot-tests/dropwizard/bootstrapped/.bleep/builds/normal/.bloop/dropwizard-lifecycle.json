@@ -13,6 +13,7 @@
       "dropwizard-util"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-util/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/io/dropwizard/metrics/metrics-core/4.2.40/metrics-core-4.2.40.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/eclipse/jetty/jetty-http/12.1.11/jetty-http-12.1.11.jar",
@@ -21,7 +22,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/eclipse/jetty/jetty-util/12.1.11/jetty-util-12.1.11.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.19/slf4j-api-2.0.19.jar",
-      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-util/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/dropwizard/maven-build/dropwizard-util/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-lifecycle/builds/normal",

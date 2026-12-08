@@ -16,6 +16,10 @@
       "feign-gson"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-form-spring/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-form/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-gson/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/logback-core/1.5.38/logback-core-1.5.38.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar",
@@ -52,10 +56,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/springframework/spring-expression/7.0.9/spring-expression-7.0.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/springframework/spring-web/7.0.9/spring-web-7.0.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/yaml/snakeyaml/2.6/snakeyaml-2.6.jar",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-form-spring/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-form/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-gson/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/form-spring/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/form/src/main/resources",

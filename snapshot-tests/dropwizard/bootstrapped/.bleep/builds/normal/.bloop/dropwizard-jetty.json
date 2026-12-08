@@ -15,6 +15,9 @@
       "dropwizard-validation"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-jackson/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-util/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-validation/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/classmate/1.7.3/classmate-1.7.3.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.2/jackson-core-2.22.2.jar",
@@ -46,9 +49,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/jboss/logging/jboss-logging/3.6.3.Final/jboss-logging-3.6.3.Final.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.19/slf4j-api-2.0.19.jar",
-      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-jackson/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-util/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-validation/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/dropwizard/maven-build/dropwizard-jackson/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/dropwizard/maven-build/dropwizard-util/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/dropwizard/maven-build/dropwizard-validation/src/main/resources"

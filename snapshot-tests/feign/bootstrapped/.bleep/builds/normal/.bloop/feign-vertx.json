@@ -13,6 +13,7 @@
       "feign-core"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.3/jackson-core-2.22.3.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/io/netty/netty-buffer/4.2.5.Final/netty-buffer-4.2.5.Final.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/io/netty/netty-codec-base/4.2.5.Final/netty-codec-base-4.2.5.Final.jar",
@@ -34,7 +35,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/io/vertx/vertx-uri-template/5.0.4/vertx-uri-template-5.0.4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/io/vertx/vertx-web-client/5.0.4/vertx-web-client-5.0.4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/io/vertx/vertx-web-common/5.0.4/vertx-web-common-5.0.4.jar",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/core/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-vertx/builds/normal",

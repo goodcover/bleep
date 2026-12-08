@@ -23,6 +23,8 @@
       "tapir-core@jvm213"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-client@jvm213/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@jvm213/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/co/fs2/fs2-core_2.13/3.14.0/fs2-core_2.13-3.14.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/co/fs2/fs2-io_2.13/3.14.0/fs2-io_2.13-3.14.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/comcast/ip4s-core_2.13/3.8.0/ip4s-core_2.13-3.8.0.jar",
@@ -53,8 +55,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/log4cats-core_2.13/2.8.0/log4cats-core_2.13-2.8.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/log4cats-slf4j_2.13/2.8.0/log4cats-slf4j_2.13-2.8.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/vault_2.13/3.7.0/vault_2.13-3.7.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-client@jvm213/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@jvm213/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/client/core/src/main/protobuf",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/client/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/protobuf",

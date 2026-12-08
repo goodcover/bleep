@@ -14,6 +14,7 @@
       "dynver@jvm3"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/sbt-dynver/bootstrapped/.bleep/projects/dynver@jvm3/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/eed3si9n/gigahorse-apache-http_3/0.9.4/gigahorse-apache-http_3-0.9.4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/eed3si9n/gigahorse-core_3/0.9.4/gigahorse-core_3-0.9.4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/eed3si9n/shaded-apache-httpclient5/0.9.4/shaded-apache-httpclient5-0.9.4.jar",
@@ -96,7 +97,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-sbt/zinc-persist_3/2.0.1/zinc-persist_3-2.0.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-sbt/zinc_3/2.0.1/zinc_3-2.0.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.28/slf4j-api-1.7.28.jar",
-      "<BLEEP_GIT>/snapshot-tests/sbt-dynver/bootstrapped/.bleep/projects/dynver@jvm3/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/sbt-dynver/sbt-build/dynver/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/sbt-dynver/bootstrapped/.bleep/projects/sbt-dynver@jvm3/builds/normal",

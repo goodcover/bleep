@@ -13,9 +13,9 @@
       "feign-core"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.3/jackson-core-2.22.3.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/jr/jackson-jr-objects/2.22.3/jackson-jr-objects-2.22.3.jar",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/core/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-jackson-jr/builds/normal",

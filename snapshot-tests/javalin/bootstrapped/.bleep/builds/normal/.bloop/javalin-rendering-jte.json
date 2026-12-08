@@ -14,6 +14,7 @@
       "javalin"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.2/jackson-core-2.22.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/gg/jte/jte-extension-api/3.2.3/jte-extension-api-3.2.3.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/gg/jte/jte-runtime/3.2.3/jte-runtime-3.2.3.jar",
@@ -53,7 +54,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar",
-      "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/javalin/maven-build/javalin/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin-rendering-jte/builds/normal",

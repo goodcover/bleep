@@ -21,6 +21,8 @@
       "tapir-core@jvm212"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-cats@jvm212/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@jvm212/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/softwaremill/magnolia1_2/magnolia_2.12/1.1.14/magnolia_2.12-1.1.14.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/softwaremill/sttp/model/core_2.12/1.8.1/core_2.12-1.8.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/softwaremill/sttp/shared/core_2.12/1.5.2/core_2.12-1.5.2.jar",
@@ -54,8 +56,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/cats-laws_2.12/2.13.0/cats-laws_2.12-2.13.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/discipline-core_2.12/1.7.0/discipline-core_2.12-1.7.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/discipline-scalatest_2.12/2.3.0/discipline-scalatest_2.12-2.3.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-cats@jvm212/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@jvm212/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/protobuf",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/integrations/cats/src/main/protobuf",

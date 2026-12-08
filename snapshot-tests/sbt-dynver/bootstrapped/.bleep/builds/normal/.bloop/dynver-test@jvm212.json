@@ -14,13 +14,13 @@
       "dynver@jvm212"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/sbt-dynver/bootstrapped/.bleep/projects/dynver@jvm212/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/googlecode/javaewah/JavaEWAH/1.1.13/JavaEWAH-1.1.13.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/eclipse/jgit/org.eclipse.jgit/5.13.3.202401111512-r/org.eclipse.jgit-5.13.3.202401111512-r.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala-library/2.12.21/scala-library-2.12.21.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-sbt/test-interface/1.0/test-interface-1.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalacheck/scalacheck_2.12/1.20.0/scalacheck_2.12-1.20.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
-      "<BLEEP_GIT>/snapshot-tests/sbt-dynver/bootstrapped/.bleep/projects/dynver@jvm212/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/sbt-dynver/sbt-build/dynver/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/sbt-dynver/bootstrapped/.bleep/projects/dynver-test@jvm212/builds/normal",

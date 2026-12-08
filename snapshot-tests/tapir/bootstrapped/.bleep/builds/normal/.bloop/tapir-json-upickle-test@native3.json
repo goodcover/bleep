@@ -19,6 +19,8 @@
       "tapir-json-upickle@native3"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@native3/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-json-upickle@native3/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/lihaoyi/geny_native0.5_3/1.1.1/geny_native0.5_3-1.1.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/lihaoyi/ujson_native0.5_3/4.4.3/ujson_native0.5_3-4.4.3.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/lihaoyi/upack_native0.5_3/4.4.3/upack_native0.5_3-4.4.3.jar",
@@ -61,8 +63,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest-shouldmatchers_native0.5_3/3.2.18/scalatest-shouldmatchers_native0.5_3-3.2.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest-wordspec_native0.5_3/3.2.18/scalatest-wordspec_native0.5_3-3.2.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest_native0.5_3/3.2.18/scalatest_native0.5_3-3.2.18.jar",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@native3/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-json-upickle@native3/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/protobuf",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/json/upickle/src/main/protobuf",

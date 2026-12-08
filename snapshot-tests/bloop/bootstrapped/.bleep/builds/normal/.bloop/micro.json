@@ -14,6 +14,7 @@
       "infrastructure"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/bloop/bootstrapped/.bleep/projects/infrastructure/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/logback-classic/1.2.1/logback-classic-1.2.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/logback-core/1.2.1/logback-core-1.2.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/google/guava/guava/21.0/guava-21.0.jar",
@@ -46,7 +47,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scala-lang/scala-reflect/2.12.19/scala-reflect-2.12.19.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/log4j-over-slf4j/1.7.24/log4j-over-slf4j-1.7.24.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.24/slf4j-api-1.7.24.jar",
-      "<BLEEP_GIT>/snapshot-tests/bloop/bootstrapped/.bleep/projects/infrastructure/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/bloop/sbt-build/benchmark-bridge/infrastructure/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/bloop/bootstrapped/.bleep/projects/micro/builds/normal",

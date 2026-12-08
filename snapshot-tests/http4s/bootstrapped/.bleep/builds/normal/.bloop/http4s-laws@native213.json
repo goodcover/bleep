@@ -19,6 +19,8 @@
       "http4s-core@native213"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/http4s-core@native213/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/http4s-core@native213/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<COURSIER>/https/repo1.maven.org/maven2/co/fs2/fs2-core_native0.5_2.13/3.14.0/fs2-core_native0.5_2.13-3.14.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/co/fs2/fs2-io_native0.5_2.13/3.14.0/fs2-io_native0.5_2.13-3.14.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/comcast/ip4s-core_native0.5_2.13/3.8.0/ip4s-core_native0.5_2.13-3.8.0.jar",
@@ -70,8 +72,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/scalacheck-effect-munit_native0.5_2.13/2.1.0/scalacheck-effect-munit_native0.5_2.13-2.1.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/scalacheck-effect_native0.5_2.13/2.1.0/scalacheck-effect_native0.5_2.13-2.1.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/vault_native0.5_2.13/3.7.0/vault_native0.5_2.13-3.7.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/http4s-core@native213/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/http4s-core@native213/generated-resources/scripts.CopyImportedGeneratedFiles",
       "<BLEEP_GIT>/snapshot-tests/http4s/sbt-build/core/js-native/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/http4s/sbt-build/core/jvm-native/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/http4s/sbt-build/core/native/src/main/resources",

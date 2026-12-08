@@ -16,6 +16,10 @@
       "dropwizard-validation"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-jackson/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-logging/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-util/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-validation/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/access/logback-access-common/2.0.15/logback-access-common-2.0.15.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/logback-classic/1.5.38/logback-classic-1.5.38.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/qos/logback/logback-core/1.6.3/logback-core-1.6.3.jar",
@@ -45,10 +49,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/jul-to-slf4j/2.0.19/jul-to-slf4j-2.0.19.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.19/slf4j-api-2.0.19.jar",
-      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-jackson/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-logging/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-util/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/dropwizard/bootstrapped/.bleep/projects/dropwizard-validation/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/dropwizard/maven-build/dropwizard-jackson/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/dropwizard/maven-build/dropwizard-logging/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/dropwizard/maven-build/dropwizard-util/src/main/resources",

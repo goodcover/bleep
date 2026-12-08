@@ -13,6 +13,7 @@
       "mapstruct"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/mapstruct/bootstrapped/.bleep/projects/mapstruct/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/net/bytebuddy/byte-buddy/1.18.3/byte-buddy-1.18.3.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/apiguardian/apiguardian-api/1.1.2/apiguardian-api-1.1.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/assertj/assertj-core/3.27.7/assertj-core-3.27.7.jar",
@@ -23,7 +24,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/junit/platform/junit-platform-commons/1.14.1/junit-platform-commons-1.14.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/junit/platform/junit-platform-engine/1.14.1/junit-platform-engine-1.14.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/opentest4j/opentest4j/1.3.0/opentest4j-1.3.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/mapstruct/bootstrapped/.bleep/projects/mapstruct/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/mapstruct/maven-build/core/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/mapstruct/bootstrapped/.bleep/projects/mapstruct-test/builds/normal",

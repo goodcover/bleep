@@ -20,6 +20,9 @@
       "tapir-json-pickler@js3"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core-test@js3/builds/normal/test-classes",
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@js3/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-json-pickler@js3/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/lihaoyi/geny_sjs1_3/1.1.0/geny_sjs1_3-1.1.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/lihaoyi/ujson_sjs1_3/3.3.1/ujson_sjs1_3-3.3.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/lihaoyi/upack_sjs1_3/3.3.1/upack_sjs1_3-3.3.1.jar",
@@ -61,9 +64,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest-wordspec_sjs1_3/3.2.18/scalatest-wordspec_sjs1_3-3.2.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest_sjs1_3/3.2.18/scalatest_sjs1_3-3.2.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatestplus/scalacheck-1-19_sjs1_3/3.2.20.0/scalacheck-1-19_sjs1_3-3.2.20.0.jar",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core-test@js3/builds/normal/test-classes",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-core@js3/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/tapir/bootstrapped/.bleep/projects/tapir-json-pickler@js3/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/protobuf",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/tapir/sbt-build/core/src/test/protobuf",

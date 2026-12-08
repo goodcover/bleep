@@ -14,6 +14,7 @@
       "javalin"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.2/jackson-core-2.22.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/io/pebbletemplates/pebble/4.1.2/pebble-4.1.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/jakarta/annotation/jakarta.annotation-api/2.1.1/jakarta.annotation-api-2.1.1.jar",
@@ -52,7 +53,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/unbescape/unbescape/1.1.6.RELEASE/unbescape-1.1.6.RELEASE.jar",
-      "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/javalin/maven-build/javalin/src/main/resources"
     ],
     "out": "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin-rendering-pebble/builds/normal",

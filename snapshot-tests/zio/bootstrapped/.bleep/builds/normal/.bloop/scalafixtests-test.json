@@ -16,6 +16,8 @@
       "scalafixtests"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/scalafixrules/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/scalafixtests/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/epfl/scala/scalafix-cli_2.13.18/0.14.9/scalafix-cli_2.13.18-0.14.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/epfl/scala/scalafix-core_2.13/0.14.9/scalafix-core_2.13-0.14.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/epfl/scala/scalafix-interfaces/0.14.9/scalafix-interfaces-0.14.9.jar",
@@ -80,8 +82,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/scalatest/scalatest_2.13/3.2.20/scalatest_2.13-3.2.20.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/paiges-core_2.13/0.4.4/paiges-core_2.13-0.4.4.jar",
-      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/scalafixrules/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/zio/bootstrapped/.bleep/projects/scalafixtests/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/zio/sbt-build/scalafix/rules/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/zio/sbt-build/scalafix/tests/src/main/resources"
     ],

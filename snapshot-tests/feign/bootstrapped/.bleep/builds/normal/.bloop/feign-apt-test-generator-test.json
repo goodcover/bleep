@@ -15,6 +15,9 @@
       "feign-gson"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-apt-test-generator/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-gson/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/github/jknack/handlebars/4.5.5/handlebars-4.5.5.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/google/auto/auto-common/1.2.2/auto-common-1.2.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.jar",
@@ -48,9 +51,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/ow2/asm/asm/9.8/asm-9.8.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.19/slf4j-api-2.0.19.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-jdk14/2.0.19/slf4j-jdk14-2.0.19.jar",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-apt-test-generator/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-gson/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/apt-test-generator/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/gson/src/main/resources"

@@ -14,6 +14,8 @@
       "feign-form"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-form/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/commons-fileupload/commons-fileupload/1.6.0/commons-fileupload-1.6.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/commons-io/commons-io/2.19.0/commons-io-2.19.0.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/commons-logging/commons-logging/1.3.6/commons-logging-1.3.6.jar",
@@ -26,8 +28,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/springframework/spring-beans/7.0.9/spring-beans-7.0.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/springframework/spring-core/7.0.9/spring-core-7.0.9.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/springframework/spring-web/7.0.9/spring-web-7.0.9.jar",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-core/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/feign/bootstrapped/.bleep/projects/feign-form/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/core/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/feign/maven-build/form/src/main/resources"
     ],

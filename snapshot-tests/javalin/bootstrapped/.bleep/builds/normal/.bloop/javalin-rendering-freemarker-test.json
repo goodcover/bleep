@@ -16,6 +16,9 @@
       "javalin-testtools"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin-rendering-freemarker/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin-testtools/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-core/2.22.2/jackson-core-2.22.2.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-databind/2.22.2/jackson-databind-2.22.2.jar",
@@ -67,9 +70,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-simple/2.0.18/slf4j-simple-2.0.18.jar",
-      "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin-rendering-freemarker/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin-testtools/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/javalin/bootstrapped/.bleep/projects/javalin/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/javalin/maven-build/javalin-testtools/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/javalin/maven-build/javalin-utils/javalin-rendering/javalin-rendering-freemarker/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/javalin/maven-build/javalin/src/main/resources"

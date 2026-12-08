@@ -17,6 +17,8 @@
       "scalafixinternaltests@jvm213"
     ],
     "classpath": [
+      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/http4s-scalafix-internal@jvm213/builds/normal/classes",
+      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/scalafixinternaltests@jvm213/builds/normal/classes",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/epfl/scala/scalafix-cli_2.13.18/0.14.7/scalafix-cli_2.13.18-0.14.7.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/epfl/scala/scalafix-core_2.13/0.14.7/scalafix-core_2.13-0.14.7.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/ch/epfl/scala/scalafix-interfaces/0.14.7/scalafix-interfaces-0.14.7.jar",
@@ -79,8 +81,6 @@
       "<COURSIER>/https/repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/paiges-core_2.13/0.4.4/paiges-core_2.13-0.4.4.jar",
       "<COURSIER>/https/repo1.maven.org/maven2/org/typelevel/scalac-compat-annotation_2.13/0.1.4/scalac-compat-annotation_2.13-0.1.4.jar",
-      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/http4s-scalafix-internal@jvm213/builds/normal/classes",
-      "<BLEEP_GIT>/snapshot-tests/http4s/bootstrapped/.bleep/projects/scalafixinternaltests@jvm213/builds/normal/classes",
       "<BLEEP_GIT>/snapshot-tests/http4s/sbt-build/scalafix-internal/rules/src/main/resources",
       "<BLEEP_GIT>/snapshot-tests/http4s/sbt-build/scalafix-internal/tests/src/main/resources"
     ],
