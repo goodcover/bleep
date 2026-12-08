@@ -100,7 +100,7 @@ object RemoteCache {
           val (client, prefix) = storeFor(started, config, started.replacements)
           val buildDir = started.buildPaths.buildDir
 
-          val digests = Digests.of(started.build, started.buildPaths, started.replacements)
+          val digests = Digests.of(started)
           val allProjectNames = started.build.explodedProjects.keySet
           val projectsToPull = withoutUnsupported(started, if (projects.nonEmpty) projects.toSet else allProjectNames)
 
@@ -112,7 +112,7 @@ object RemoteCache {
 
           // Resolved once, up front, so every project's seed digest (if any) is known before the parallel pull loop starts — never computed lazily per miss.
           val seedCommit: Option[String] = unsafeSeedRef.map(ref => internal.gitOutput.mergeBase(buildDir, ref, "HEAD"))
-          val seedDigestsAt: Option[DigestsAt] = seedCommit.map(commit => Digests.at(started.build, started.buildPaths, commit, started.replacements))
+          val seedDigestsAt: Option[DigestsAt] = seedCommit.map(commit => Digests.at(started, commit))
 
           val outcomes = new java.util.concurrent.ConcurrentLinkedQueue[(model.CrossProjectName, PullOutcome)]()
 
@@ -260,7 +260,7 @@ object RemoteCache {
         case Some(config) =>
           val (client, prefix) = storeFor(started, config, started.replacements)
 
-          val digests = Digests.of(started.build, started.buildPaths, started.replacements)
+          val digests = Digests.of(started)
           val allProjectNames = started.build.explodedProjects.keySet
           val projectsToPush = withoutUnsupported(started, if (projects.nonEmpty) projects.toSet else allProjectNames)
 

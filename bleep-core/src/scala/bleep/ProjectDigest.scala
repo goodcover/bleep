@@ -83,7 +83,13 @@ object DigestError {
   * dependency, buying nothing in return. The one case it would catch — two repositories serving different bytes under one coordinate — is a supply-chain
   * incident, not a cache-correctness problem, and a cache key is the wrong place to defend against it.
   */
-final class Digests private (build: model.Build, buildPaths: BuildPaths, baseReplacements: model.Replacements, onBeforeRead: Path => Unit) {
+final class Digests private (
+    build: model.Build,
+    buildPaths: BuildPaths,
+    baseReplacements: model.Replacements,
+    systemJdkHome: Option[Path],
+    onBeforeRead: Path => Unit
+) {
 
   // The toolchain JDK is a build-level input shared by every project. Determined once, up front, so a build without one fails before any hashing happens —
   // and before this instance is usable at all, matching the old eager-per-call behavior of `ProjectDigest.computeAll`.
@@ -95,6 +101,7 @@ final class Digests private (build: model.Build, buildPaths: BuildPaths, baseRep
   // `index` selects the channel a name like `temurin:21` is looked up in. `None` means coursier's default index, which is exactly what [[FetchJvm]] resolves
   // it to, so hash that url rather than a stand-in for "unset" — an explicitly configured default index is the same toolchain as an omitted one.
   private val jvmIndex: String = jvm.index.getOrElse(JvmChannel.gitHubIndexUrl)
+  private val systemJdkFingerprint: Option[String] = Digests.resolveSystemJdkFingerprint(jvm, systemJdkHome)
 
   // One `git status`-equivalent call for this whole instance, shared by every project it digests in this request — not one per project.
   private lazy val dirtyPaths: Option[Set[Path]] = Digests.gitDirtyPaths(buildPaths.buildDir)
@@ -135,6 +142,7 @@ final class Digests private (build: model.Build, buildPaths: BuildPaths, baseRep
     // 1. Build-level toolchain JVM (a different JDK produces different class files, and `jvm:` reaches no project's config)
     md.update(jvm.name.getBytes("UTF-8"))
     md.update(jvmIndex.getBytes("UTF-8"))
+    systemJdkFingerprint.foreach(fp => md.update(fp.getBytes("UTF-8")))
 
     // 2. Project config (deterministic YAML, memoized — see `configYaml`)
     md.update(configYaml(crossName, proj).getBytes("UTF-8"))
@@ -209,23 +217,52 @@ final class Digests private (build: model.Build, buildPaths: BuildPaths, baseRep
 
 object Digests {
 
+  /** One [[Digests]] instance for the current working tree, resolving the system JDK home from `started` when `jvm: system` is configured. */
+  def of(started: Started): Digests =
+    of(started.build, started.buildPaths, started.replacements, systemJdkHomeFor(started))
+
   /** One [[Digests]] instance for the current working tree, meant to be built once per request and shared across every project it is asked about during that
     * request.
     */
-  def of(build: model.Build, paths: BuildPaths, baseReplacements: model.Replacements): Digests =
-    new Digests(build, paths, baseReplacements, onBeforeRead = _ => ())
+  def of(build: model.Build, paths: BuildPaths, baseReplacements: model.Replacements, systemJdkHome: Option[Path]): Digests =
+    new Digests(build, paths, baseReplacements, systemJdkHome, onBeforeRead = _ => ())
 
   /** Like [[of]], but with a hook invoked right before each file's content is actually read in [[hashFilesystem]] — exists only so `DigestVanishedFileTest` can
     * pin the vanished-file race deterministically (delete the file from the hook) instead of guessing at wall-clock timing. Never called in production.
     */
-  private[bleep] def testOnlyWithReadHook(build: model.Build, paths: BuildPaths, baseReplacements: model.Replacements, onBeforeRead: Path => Unit): Digests =
-    new Digests(build, paths, baseReplacements, onBeforeRead)
+  private[bleep] def testOnlyWithReadHook(
+      build: model.Build,
+      paths: BuildPaths,
+      baseReplacements: model.Replacements,
+      systemJdkHome: Option[Path],
+      onBeforeRead: Path => Unit
+  ): Digests =
+    new Digests(build, paths, baseReplacements, systemJdkHome, onBeforeRead)
+
+  /** Like [[of]], but as of a historical commit rather than the working tree, resolving the system JDK home from `started` when `jvm: system` is configured. */
+  def at(started: Started, ref: String): DigestsAt =
+    at(started.build, started.buildPaths, ref, started.replacements, systemJdkHomeFor(started))
 
   /** Like [[of]], but as of a historical commit rather than the working tree — used by `bleep remote-cache pull --unsafe-seed-ref` to find a cache entry pushed
     * at an ancestor commit that can seed Zinc's incremental compiler after an exact-digest miss.
     */
-  def at(build: model.Build, paths: BuildPaths, ref: String, baseReplacements: model.Replacements): DigestsAt =
-    new DigestsAt(build, paths, ref, baseReplacements)
+  def at(build: model.Build, paths: BuildPaths, ref: String, baseReplacements: model.Replacements, systemJdkHome: Option[Path]): DigestsAt =
+    new DigestsAt(build, paths, ref, baseReplacements, systemJdkHome)
+
+  private def systemJdkHomeFor(started: Started): Option[Path] =
+    if (started.build.jvm.exists(model.Jvm.isSystem)) Some(started.resolvedJvm.forceGet.javaHome)
+    else None
+
+  private[bleep] def resolveSystemJdkFingerprint(jvm: model.Jvm, systemJdkHome: Option[Path]): Option[String] =
+    if (!model.Jvm.isSystem(jvm)) None
+    else
+      systemJdkHome match {
+        case Some(home) => Some(PortableJdkFingerprint.fromJavaHome(home))
+        case None       =>
+          throw new BleepException.Text(
+            s"`jvm: ${jvm.name}` requires a resolved JDK home to compute a portable content digest"
+          )
+      }
 
   private[bleep] def isSourcegenReason(reason: model.IndirectDependency.Reason): Boolean = reason match {
     case _: model.IndirectDependency.Reason.Sourcegen      => true
@@ -585,7 +622,13 @@ object Digests {
   * build that ever actually ran. This is `Option`, not [[DigestError]]: an unresolvable historical digest is an expected, common outcome of asking about the
   * past, not the rare TOCTOU race [[DigestError]] exists for.
   */
-final class DigestsAt private[bleep] (build: model.Build, buildPaths: BuildPaths, ref: String, baseReplacements: model.Replacements) {
+final class DigestsAt private[bleep] (
+    build: model.Build,
+    buildPaths: BuildPaths,
+    ref: String,
+    baseReplacements: model.Replacements,
+    systemJdkHome: Option[Path]
+) {
 
   private val jvm: model.Jvm = build.jvm.getOrElse(
     throw new BleepException.Text(
@@ -593,6 +636,7 @@ final class DigestsAt private[bleep] (build: model.Build, buildPaths: BuildPaths
     )
   )
   private val jvmIndex: String = jvm.index.getOrElse(JvmChannel.gitHubIndexUrl)
+  private val systemJdkFingerprint: Option[String] = Digests.resolveSystemJdkFingerprint(jvm, systemJdkHome)
 
   private val projectCache = mutable.Map.empty[model.CrossProjectName, Option[ProjectDigest]]
   private val generatorCache = mutable.Map.empty[SourcegenRef, Option[GeneratorDigest]]
@@ -613,6 +657,7 @@ final class DigestsAt private[bleep] (build: model.Build, buildPaths: BuildPaths
     md.update(build.$version.value.getBytes("UTF-8"))
     md.update(jvm.name.getBytes("UTF-8"))
     md.update(jvmIndex.getBytes("UTF-8"))
+    systemJdkFingerprint.foreach(fp => md.update(fp.getBytes("UTF-8")))
 
     val configForDigest = proj.copy(publish = None, stamp = model.JsonSet.empty, `extends` = model.JsonSet.empty)
     md.update(yaml.encodeShortened(configForDigest).getBytes("UTF-8"))

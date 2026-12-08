@@ -54,7 +54,7 @@ object Stamps {
           throw new BleepException.Cause(th, s"a project declares `stamp: [${StampKind.GitSha.value}]`, but $buildDir has no git commit to name")
       }
 
-    private lazy val digests: Digests = Digests.of(started.build, started.buildPaths, started.replacements)
+    private lazy val digests: Digests = Digests.of(started)
 
     /** `crossName`'s content digest, computed once per pass for the whole build (memoized on [[Digests]] itself). Also what identifies a compiler built in the
       * build — see [[bleep.analysis.OutputDeterminants]].
