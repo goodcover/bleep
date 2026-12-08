@@ -271,4 +271,58 @@ class SourcegenRemoteCacheIT extends IntegrationTestHarness {
       succeed
     } finally FileUtils.deleteDirectory(cacheDir)
   }
+
+  integrationTest("remote cache: empty-output sourcegen declaration round-trips and skips generator on subsequent compile") { wsA =>
+    val cacheDir = Files.createTempDirectory("bleep-sourcegen-cache-empty-")
+    val wsB = new Workspace("sourcegen-remote-cache-empty-B", prelude, snippetsRoot, userPaths, logger0, ec, lazyBleepBuild, testConfig)
+    try {
+      val portableEmptySourceGen =
+        """package testscripts
+          |
+          |import bleep.*
+          |import java.nio.file.{Files, StandardOpenOption}
+          |
+          |object SourceGen extends BleepCodegenScript("SourceGen") {
+          |  def run(started: Started, commands: Commands, targets: List[Target], args: List[String]): Unit = {
+          |    val marker = started.buildPaths.dotBleepDir / "empty-gen-runs.log"
+          |    Files.createDirectories(marker.getParent)
+          |    Files.writeString(marker, "ran\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND)
+          |  }
+          |}
+          |""".stripMargin
+
+      val yamlWithCache = s"remote-cache:\n  uri: ${cacheDir.toUri}\n\n" + Yaml
+
+      wsA.yaml(yamlWithCache)
+      wsA.file("a/src/scala/test/Main.scala", "package test\nobject Main { def main(args: Array[String]): Unit = () }\n")
+      wsA.file("scripts/src/scala/testscripts/SourceGen.scala", portableEmptySourceGen)
+      val (startedA, commandsA, _) = wsA.start()
+      commandsA.compile(List(a))
+      assert(Files.exists(startedA.buildPaths.dotBleepDir / "empty-gen-runs.log"), "generator should have run once in wsA")
+
+      RemoteCache
+        .Push(projects = Array(a), force = false, allowUnsafeSeeded = false)
+        .run(startedA)
+        .fold(e => fail(s"push failed: ${e.getMessage}"), identity)
+
+      wsB.yaml(yamlWithCache)
+      wsB.file("a/src/scala/test/Main.scala", "package test\nobject Main { def main(args: Array[String]): Unit = () }\n")
+      wsB.file("scripts/src/scala/testscripts/SourceGen.scala", portableEmptySourceGen)
+      git(wsB.root, "init")
+      commitAll(wsB.root, "baseline")
+      val (startedB, commandsB, _) = wsB.start()
+
+      RemoteCache.Pull(projects = Array(a), unsafeSeedRef = None).run(startedB).fold(e => fail(s"pull failed: ${e.getMessage}"), identity)
+      commandsB.compile(List(a))
+
+      assert(
+        !Files.exists(startedB.buildPaths.dotBleepDir / "empty-gen-runs.log"),
+        "compile after pulling cached empty-output sourcegen declaration must not run the generator"
+      )
+      succeed
+    } finally {
+      wsB.cleanup()
+      FileUtils.deleteDirectory(cacheDir)
+    }
+  }
 }
