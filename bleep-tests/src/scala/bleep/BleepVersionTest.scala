@@ -23,7 +23,7 @@ class BleepVersionTest extends AnyFunSuite with Matchers {
   }
 
   test("and it is a real version, not a placeholder") {
-    model.BleepVersion.current.value should fullyMatch regex """\d+\.\d+\.\d+(-M\d+)?(\+.*)?"""
+    model.BleepVersion.current.value should fullyMatch regex """\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+.*)?"""
     model.BleepVersion.current should not be model.BleepVersion.dev
   }
 
