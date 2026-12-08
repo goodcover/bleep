@@ -440,7 +440,7 @@ jobs:
     timeout-minutes: 40
     runs-on: ubuntu-22.04
     needs: [ build, build-native-image, yaml-ls-check, build-intellij-plugin ]
-    if: "startsWith(github.ref, 'refs/tags/v')"
+    if: "github.repository == 'oyvindberg/bleep' && startsWith(github.ref, 'refs/tags/v')"
     steps:
       - uses: actions/checkout@v7
         with:

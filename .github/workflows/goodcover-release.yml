@@ -1,0 +1,251 @@
+name: Goodcover Release
+
+on:
+  push:
+    tags:
+      - 'v*-gc.*'
+    branches:
+      - 'goodcover'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: bleep-build/bleep-setup-action@v0.0.3
+      - uses: coursier/cache-action@v9
+        with:
+          extraFiles: bleep.yaml
+
+      - name: Compile and publish locally
+        run: |
+          bleep sourcegen
+          bleep compile
+          bleep publish-local --groupId build.bleep --version "$(bash .github/scripts/bleep-version.sh)"
+          bleep config compile-server stop-all
+          bleep setup-dev-script bleep-cli
+
+      - name: Scalafmt Check
+        run: ./bleep-cli.sh --dev fmt --check
+
+      - name: Bleep config — set parallelism + relaxed test idle timeout
+        shell: bash
+        run: |
+          CONFIG_FILE=$(bleep config file --output raw)
+          mkdir -p "$(dirname "$CONFIG_FILE")"
+          printf 'bspServerConfig:\n  parallelism: 4\n  testIdleTimeoutMinutes: 10\n' > "$CONFIG_FILE"
+
+      - name: Run tests
+        env:
+          CI: true
+        timeout-minutes: 22
+        run: ./bleep-cli.sh --dev test --exclude-tag matrix
+
+  build-native-image:
+    name: Goodcover native image on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            file_name: bleep
+            artifact_name: bleep-x86_64-pc-linux
+            bootstrap_coursier: false
+          - os: ubuntu-22.04-arm
+            file_name: bleep
+            artifact_name: bleep-arm64-pc-linux
+            bootstrap_coursier: true
+          - os: macos-latest
+            file_name: bleep
+            artifact_name: bleep-arm64-apple-darwin
+            bootstrap_coursier: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        if: ${{ matrix.bootstrap_coursier }}
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - uses: bleep-build/bleep-setup-action@v0.0.3
+        if: ${{ !matrix.bootstrap_coursier }}
+
+      - name: Bootstrap bleep via Coursier (Linux ARM64)
+        if: ${{ matrix.bootstrap_coursier }}
+        run: |
+          BLEEP_VERSION=$(grep '^\$version:' bleep.yaml | cut -d' ' -f2)
+          curl -fL "https://github.com/coursier/launchers/raw/master/cs-aarch64-pc-linux.gz" | gzip -d > cs
+          chmod +x cs
+          ./cs install --channel https://raw.githubusercontent.com/oyvindberg/bleep/master/coursier-channel.json "bleep:$BLEEP_VERSION" --install-dir /usr/local/bin
+          rm cs
+
+      - uses: coursier/cache-action@v9
+        with:
+          extraFiles: bleep.yaml
+
+      - name: Bleep config — relax test idle timeout
+        shell: bash
+        run: |
+          CONFIG_FILE=$(bleep config file --output raw)
+          mkdir -p "$(dirname "$CONFIG_FILE")"
+          printf 'bspServerConfig:\n  testIdleTimeoutMinutes: 10\n' > "$CONFIG_FILE"
+
+      - name: Compile and publish locally
+        shell: bash
+        run: |
+          bleep sourcegen
+          bleep compile bleep-cli bleep-bsp bleep-test-runner bleep-plugin-native-image scripts
+          bleep publish-local --groupId build.bleep --version "$(bash .github/scripts/bleep-version.sh)"
+          bleep config compile-server stop-all
+          bleep setup-dev-script bleep-cli
+
+      - name: Build native image
+        shell: bash
+        env:
+          BLEEP_NATIVE_IMAGE_EMIT_SCRIPT: ni-build.sh
+        run: |
+          ./bleep-cli.sh --dev native-image ${{ matrix.file_name }}
+          bleep config compile-server stop-all
+          ./ni-build.sh
+
+      - name: Smoke-test native binary
+        shell: bash
+        env:
+          CI: true
+        timeout-minutes: 10
+        run: |
+          bash .github/scripts/run-bounded.sh 120 ./${{ matrix.file_name }} selftest
+          ./${{ matrix.file_name }} --dev test --no-color bleep-tests bleep-bsp-tests --only ProjectDigestTest --only PortableAnalysisMappersTest --only MaxConcurrentSuitesDagTest
+
+      - name: Save native binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.file_name }}
+          retention-days: 7
+
+  release:
+    timeout-minutes: 30
+    runs-on: ubuntu-22.04
+    needs: [ build, build-native-image ]
+    if: "startsWith(github.ref, 'refs/tags/v') && contains(github.ref, '-gc.')"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: bleep-build/bleep-setup-action@v0.0.3
+      - uses: coursier/cache-action@v9
+        with:
+          extraFiles: bleep.yaml
+
+      - name: Download native binaries
+        uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifacts
+
+      - name: Package release archives and SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p work/release
+          CWD=$(pwd -P)
+          for target in bleep-x86_64-pc-linux bleep-arm64-pc-linux bleep-arm64-apple-darwin; do
+            chmod +x "artifacts/$target/bleep"
+            (cd "artifacts/$target" && tar czf "$CWD/work/release/$target.tar.gz" bleep)
+          done
+          (
+            cd work/release
+            sha256sum bleep-*.tar.gz > SHA256SUMS
+            cat SHA256SUMS
+          )
+
+      - name: Publish jars to Goodcover Reposilite
+        shell: bash
+        env:
+          GC_MAVEN_USERNAME: ${{ secrets.GC_MAVEN_USERNAME }}
+          GC_MAVEN_PASSWORD: ${{ secrets.GC_MAVEN_PASSWORD }}
+          GC_MAVEN_REPO_URL: ${{ vars.GC_MAVEN_REPO_URL || 'https://repos.gc4.infra.goodcover.com/private' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GC_MAVEN_USERNAME" ] || [ -z "$GC_MAVEN_PASSWORD" ]; then
+            echo "::error::Missing GC_MAVEN_USERNAME or GC_MAVEN_PASSWORD repository secrets" >&2
+            exit 1
+          fi
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "Publishing build.bleep artifacts at version $VERSION to $GC_MAVEN_REPO_URL"
+
+          # Publish locally first so the newly built native binary resolves its own bleep-bsp/test-runner
+          bleep sourcegen
+          bleep compile bleep-cli bleep-bsp bleep-test-runner
+          bleep publish-local --groupId build.bleep --version "$VERSION"
+          bleep config compile-server stop-all
+
+          # Wire Goodcover Reposilite auth into Bleep's user config (never committed)
+          CONFIG_FILE=$(./artifacts/bleep-x86_64-pc-linux/bleep --dev config file --output raw)
+          mkdir -p "$(dirname "$CONFIG_FILE")"
+          python3 - "$CONFIG_FILE" "$GC_MAVEN_REPO_URL" <<'PY'
+          import json, os, sys
+          config_file, repo_url = sys.argv[1], sys.argv[2]
+          user = os.environ["GC_MAVEN_USERNAME"]
+          password = os.environ["GC_MAVEN_PASSWORD"]
+          content = (
+              "authentications:\n"
+              f"  {json.dumps(repo_url)}:\n"
+              f"    user: {json.dumps(user)}\n"
+              f"    password: {json.dumps(password)}\n"
+          )
+          with open(config_file, "w", encoding="utf-8") as f:
+              f.write(content)
+          os.chmod(config_file, 0o600)
+          PY
+
+          # Temporarily register the named resolver in bleep.yaml so `bleep publish goodcover-private` targets it
+          python3 - "$GC_MAVEN_REPO_URL" <<'PY'
+          import sys
+          repo_url = sys.argv[1]
+          with open("bleep.yaml", "r", encoding="utf-8") as f:
+              text = f.read()
+          needle = "resolvers: https://packages.jetbrains.team/maven/p/ij/intellij-dependencies\n"
+          replacement = (
+              "resolvers:\n"
+              "- https://packages.jetbrains.team/maven/p/ij/intellij-dependencies\n"
+              "- name: goodcover-private\n"
+              "  type: maven\n"
+              f"  uri: {repo_url}\n"
+          )
+          assert needle in text, "Expected resolvers line in bleep.yaml"
+          with open("bleep.yaml", "w", encoding="utf-8") as f:
+              f.write(text.replace(needle, replacement, 1))
+          PY
+
+          ./artifacts/bleep-x86_64-pc-linux/bleep --dev publish goodcover-private --version "$VERSION"
+
+      - name: Upload GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: "${{ github.ref_name }}"
+          prerelease: true
+          generate_release_notes: true
+          files: |
+            work/release/*
