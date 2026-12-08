@@ -17,10 +17,11 @@ class ProjectDigestTest extends AnyFunSuite with Matchers {
   private def replacementsFor(buildPaths: BuildPaths): model.Replacements = model.Replacements.paths(buildPaths.buildDir, UserPaths.fromAppDirs)
 
   /** [[Digests.of]] for `build`, with this suite's standard replacements. */
-  private def digestsOf(build: model.Build, buildPaths: BuildPaths): Digests = Digests.of(build, buildPaths, replacementsFor(buildPaths))
+  private def digestsOf(build: model.Build, buildPaths: BuildPaths): Digests = Digests.of(build, buildPaths, replacementsFor(buildPaths), systemJdkHome = None)
 
   /** [[Digests.at]] for `build` as of `ref`, with this suite's standard replacements. */
-  private def digestsAt(build: model.Build, buildPaths: BuildPaths, ref: String): DigestsAt = Digests.at(build, buildPaths, ref, replacementsFor(buildPaths))
+  private def digestsAt(build: model.Build, buildPaths: BuildPaths, ref: String): DigestsAt =
+    Digests.at(build, buildPaths, ref, replacementsFor(buildPaths), systemJdkHome = None)
 
   /** `name`'s hex digest from `digests`, unwrapping the `Either` — every fixture in this file has a real `jvm:`, so the one anticipated failure mode
     * ([[DigestError.FileVanished]]) never fires; if it ever does, that's the test's own bug, not something to paper over.
@@ -339,9 +340,121 @@ class ProjectDigestTest extends AnyFunSuite with Matchers {
       val build = makeBuildWith(None, model.JsonList.empty, Seq("a" -> model.Project.empty))
       val buildPaths = BuildPaths(workspace, BuildLoader.inDirectory(workspace), model.BuildVariant.Normal)
 
-      val th = the[BleepException] thrownBy Digests.of(build, buildPaths, replacementsFor(buildPaths))
+      val th = the[BleepException] thrownBy Digests.of(build, buildPaths, replacementsFor(buildPaths), systemJdkHome = None)
       th.getMessage should include("jvm:")
     } finally deleteRecursively(workspace)
+  }
+
+  test("jvm: system hashes a platform-independent fingerprint of <javaHome>/release") {
+    val workspace = createTempWorkspace()
+    val macJdk = Files.createTempDirectory("bleep-jdk-mac-")
+    val linuxJdk = Files.createTempDirectory("bleep-jdk-linux-")
+    val upgradedJdk = Files.createTempDirectory("bleep-jdk-upgraded-")
+    try {
+      Files.writeString(
+        macJdk.resolve("release"),
+        """IMPLEMENTOR="GraalVM Community"
+          |JAVA_VERSION="25.0.4"
+          |JAVA_VERSION_DATE="2026-07-21"
+          |JAVA_RUNTIME_VERSION="25.0.4+8-jvmci-b01"
+          |GRAALVM_VERSION="25.0.4"
+          |OS_NAME="Darwin"
+          |OS_ARCH="aarch64"
+          |MODULES="java.base"
+          |""".stripMargin
+      )
+      Files.writeString(
+        linuxJdk.resolve("release"),
+        """OS_ARCH="x86_64"
+          |OS_NAME="Linux"
+          |LIBC="gnu"
+          |JAVA_VERSION_DATE="2026-07-21"
+          |JAVA_VERSION="25.0.4"
+          |GRAALVM_VERSION="25.0.4"
+          |IMPLEMENTOR="GraalVM Community"
+          |JAVA_RUNTIME_VERSION="25.0.4+8-jvmci-b01"
+          |MODULES="java.base java.sql"
+          |""".stripMargin
+      )
+      Files.writeString(
+        upgradedJdk.resolve("release"),
+        """IMPLEMENTOR="GraalVM Community"
+          |JAVA_VERSION="25.0.5"
+          |JAVA_VERSION_DATE="2026-10-20"
+          |JAVA_RUNTIME_VERSION="25.0.5+9-jvmci-b01"
+          |GRAALVM_VERSION="25.0.5"
+          |OS_NAME="Linux"
+          |OS_ARCH="x86_64"
+          |""".stripMargin
+      )
+
+      val build = makeBuildWith(Some(model.Jvm.system), model.JsonList.empty, Seq("a" -> model.Project.empty))
+      val buildPaths = BuildPaths(workspace, BuildLoader.inDirectory(workspace), model.BuildVariant.Normal)
+
+      val macDigest = hex(Digests.of(build, buildPaths, replacementsFor(buildPaths), Some(macJdk)), cpn("a"))
+      val linuxDigest = hex(Digests.of(build, buildPaths, replacementsFor(buildPaths), Some(linuxJdk)), cpn("a"))
+      val upgradedDigest = hex(Digests.of(build, buildPaths, replacementsFor(buildPaths), Some(upgradedJdk)), cpn("a"))
+
+      // Same JDK release across macOS arm64 and Linux x86_64 shares cache keys
+      linuxDigest shouldBe macDigest
+      // Upgrading the system JDK invalidates cache keys
+      upgradedDigest should not be macDigest
+    } finally {
+      deleteRecursively(workspace)
+      deleteRecursively(macJdk)
+      deleteRecursively(linuxJdk)
+      deleteRecursively(upgradedJdk)
+    }
+  }
+
+  test("jvm: system fails loudly when JDK home or release metadata is missing") {
+    val workspace = createTempWorkspace()
+    val emptyJdk = Files.createTempDirectory("bleep-jdk-empty-")
+    val invalidJdk = Files.createTempDirectory("bleep-jdk-invalid-")
+    try {
+      Files.writeString(invalidJdk.resolve("release"), "OS_NAME=\"Linux\"\nIMPLEMENTOR=\"Vendor\"\n")
+      val build = makeBuildWith(Some(model.Jvm.system), model.JsonList.empty, Seq("a" -> model.Project.empty))
+      val buildPaths = BuildPaths(workspace, BuildLoader.inDirectory(workspace), model.BuildVariant.Normal)
+
+      the[BleepException] thrownBy Digests.of(build, buildPaths, replacementsFor(buildPaths), systemJdkHome = None)
+      the[BleepException] thrownBy Digests.of(build, buildPaths, replacementsFor(buildPaths), systemJdkHome = Some(emptyJdk))
+      the[BleepException] thrownBy Digests.of(build, buildPaths, replacementsFor(buildPaths), systemJdkHome = Some(invalidJdk))
+    } finally {
+      deleteRecursively(workspace)
+      deleteRecursively(emptyJdk)
+      deleteRecursively(invalidJdk)
+    }
+  }
+
+  test("Digests.at agrees with Digests.of for jvm: system") {
+    val workspace = createTempWorkspace()
+    val jdkHome = Files.createTempDirectory("bleep-jdk-at-")
+    try {
+      Files.writeString(
+        jdkHome.resolve("release"),
+        """IMPLEMENTOR="GraalVM Community"
+          |JAVA_VERSION="25.0.4"
+          |JAVA_RUNTIME_VERSION="25.0.4+8"
+          |""".stripMargin
+      )
+      gitInit(workspace)
+      val srcDir = workspace.resolve("a/src")
+      Files.createDirectories(srcDir)
+      Files.writeString(srcDir.resolve("A.scala"), "object A\n")
+      gitCommitAll(workspace)
+
+      val proj = model.Project.empty.copy(sources = model.JsonSet(SortedSet(RelPath.force("src"))))
+      val build = makeBuildWith(Some(model.Jvm.system), model.JsonList.empty, Seq("a" -> proj))
+      val buildPaths = BuildPaths(workspace, BuildLoader.inDirectory(workspace), model.BuildVariant.Normal)
+
+      val live = hex(Digests.of(build, buildPaths, replacementsFor(buildPaths), Some(jdkHome)), cpn("a"))
+      val historical = hexAt(Digests.at(build, buildPaths, "HEAD", replacementsFor(buildPaths), Some(jdkHome)), cpn("a"))
+
+      historical shouldBe Some(live)
+    } finally {
+      deleteRecursively(workspace)
+      deleteRecursively(jdkHome)
+    }
   }
 
   test("resolvers do not affect digest") {

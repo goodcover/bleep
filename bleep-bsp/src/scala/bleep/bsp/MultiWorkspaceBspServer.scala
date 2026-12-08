@@ -2062,7 +2062,7 @@ class MultiWorkspaceBspServer(
 
         // One Digests instance for this whole request, shared by the compile and sourcegen handlers — see the class doc on Digests for why reusing it
         // matters (one memoized `git status`-equivalent walk, not one per handler).
-        val requestDigests = Digests.of(started.build, started.buildPaths, started.replacements)
+        val requestDigests = Digests.of(started)
         val compileHandler =
           makeCompileHandler(
             started,
@@ -2656,7 +2656,7 @@ class MultiWorkspaceBspServer(
             // Per-test-run map populated by the compile handler and read by the event consumer — see `projectBuiltEvent`.
             val compileDiagnostics = new java.util.concurrent.ConcurrentHashMap[CrossProjectName, List[BleepBspProtocol.Diagnostic]]()
 
-          val requestDigests = Digests.of(started.build, started.buildPaths, started.replacements)
+          val requestDigests = Digests.of(started)
           val compileHandler =
             makeCompileHandler(
               started,

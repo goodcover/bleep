@@ -56,7 +56,10 @@ object SetupBleepBsp {
     // The semanticdb-javac version is part of the JVM key: all clients at the default share one
     // daemon, and an IDE that explicitly requests a different version gets a dedicated instance.
     val semanticdbOpt = s"--semanticdb-javac=$javaSemanticdbVersion"
-    val jvmKey = createJvmKey(resolvedJvm.jvm, compileServerMode, maxHeapOpt :: versionOpts.toList ++ List(semanticdbOpt))
+    val systemJdkOpt =
+      if (model.Jvm.isSystem(resolvedJvm.jvm)) List(s"--system-jdk=${PortableJdkFingerprint.fromJavaHome(resolvedJvm.javaHome)}")
+      else Nil
+    val jvmKey = createJvmKey(resolvedJvm.jvm, compileServerMode, maxHeapOpt :: versionOpts.toList ++ List(semanticdbOpt) ++ systemJdkOpt)
 
     for {
       serverClasspath <- resolveServerClasspath(resolver, userPaths, logger)
