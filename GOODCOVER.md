@@ -9,6 +9,7 @@ This fork (`goodcover/bleep`) keeps Goodcover's pending changes cleanly separate
 - `pr/portable-zinc-cache` — canonicalizes Zinc classpath order by virtual ID, normalizes Coursier jar IDs across Maven mirrors (`${LIB}/maven/...`), and relativizes multi-path/`=`-delimited compiler options.
 - `pr/shared-sbt-test-concurrency` — adds `testFork: per-project-concurrent` so thread-safe sbt-interface test suites (MUnit, ZIO Test) can run concurrently in one shared JVM up to `maxConcurrentSuites`.
 - `pr/digests-at-gitignore` — makes `Digests.hashDirectoriesAt` respect `.gitignore` via `gitLsFilesUnder` (matching `Digests.hashFilesystem`) so gitignored-only directories (like `.bleep/gc-bleep/codegen`) don't block `--unsafe-seed-ref` for downstream sourcegen consumers.
+- `pr/sourcegen-cache-state` — records `SourcegenState` under `SourcegenLock` when `RemoteCache.Pull` restores cached sourcegen outputs (and gates `RemoteCache.Push` on `SourcegenState.Fresh`, including verified empty-output declarations) so subsequent compiles skip re-running cached generators.
 - `goodcover` — integration branch merging the active `pr/*` branches on top of `master`, plus one fork-only packaging commit (`.github/workflows/goodcover-release.yml`, `flake.nix`, `nix/`, and this file).
 
 ## Syncing with Upstream
@@ -19,7 +20,7 @@ git checkout master && git reset --hard upstream/master
 git push origin master
 
 # Rebase each still-open PR branch onto upstream/master
-for b in pr/portable-system-jdk-digest pr/portable-zinc-cache pr/shared-sbt-test-concurrency pr/digests-at-gitignore; do
+for b in pr/portable-system-jdk-digest pr/portable-zinc-cache pr/shared-sbt-test-concurrency pr/digests-at-gitignore pr/sourcegen-cache-state; do
   git checkout "$b" && git rebase master && git push --force-with-lease origin "$b"
 done
 
