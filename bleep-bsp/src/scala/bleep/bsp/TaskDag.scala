@@ -324,11 +324,16 @@ object TaskDag {
         * through one warm fork, maven-style.
         */
       suiteParallelism: Option[Int],
-      /** Per-project batches, one per framework: the suites to run through a single execution (JUnit Platform: one `launcher.execute()`; sbt test-interface:
-        * one `Framework`/`Runner`, one `done()` — maven's one-execute-per-module), paired with the degree of parallelism bleep chose. Decided by the discover
-        * handler from `testFork == per-project`, grouping JVM suites by framework. Empty = run suite-by-suite (per-suite mode, and any PlatformRunner suites).
+      /** Per-project batches, one per framework (or one shared concurrent batch under `testFork: per-project-concurrent`): paired with the degree of
+        * parallelism and execution mode bleep chose. Empty = run suite-by-suite (per-suite mode, and any PlatformRunner suites).
         */
-      batches: List[(List[(String, bleep.testing.FrameworkSelection)], Int)]
+      batches: List[BatchGroup]
+  )
+
+  case class BatchGroup(
+      suites: List[(String, bleep.testing.FrameworkSelection)],
+      parallelism: Int,
+      mode: TestBatchTask.Mode
   )
 
   /** Execute a test suite */
@@ -349,18 +354,26 @@ object TaskDag {
     // reservation itself, from spawn until the process is destroyed — a lifetime this task does not
   }
 
-  /** Run ALL of a project's JUnit suites as one batched execution in a single fork — maven surefire's one-execute-per-module, which is what keeps an
-    * execution-scoped fixture (an application the framework boots for the run) built once and reused across the classes rather than rebuilt per class. junit's
-    * engine runs `parallelism` classes at once inside the fork, a number bleep chose. One task, not one per suite: the resource cost is one fork doing that
-    * much work.
+  /** Run a project's suites inside a single fork as one DAG task — either through a single batched `RunSuites` execution (`SingleExecution`, used for JUnit
+    * Platform and sequential sbt-interface groups under `testFork: per-project`) or by multiplexing concurrent `RunSuite` commands on one long-lived
+    * `SharedProjectSession` (`ConcurrentSharedSession`, used for sbt-interface suites under `testFork: per-project-concurrent` with `maxConcurrentSuites > 1`).
     */
   case class TestBatchTask(
       project: CrossProjectName,
       suites: List[(SuiteName, bleep.testing.FrameworkSelection)],
-      parallelism: Int
+      parallelism: Int,
+      mode: TestBatchTask.Mode
   ) extends Task {
     val id: TaskId = TaskId.TestBatch(project)
     val dependencies: Set[TaskId] = Set(TaskId.Discover(project))
+  }
+
+  object TestBatchTask {
+    sealed trait Mode
+    object Mode {
+      case object SingleExecution extends Mode
+      case object ConcurrentSharedSession extends Mode
+    }
   }
 
   /** Result of task execution.
@@ -1267,11 +1280,11 @@ object TaskDag {
                             // One batched execution per framework group (per-project mode) — an execution-scoped fixture / a framework's Runner is built once for
                             // all its classes. Whatever a batch does not cover (per-suite mode, or PlatformRunner suites) runs suite-by-suite.
                             val batchTasks: List[Task] =
-                              discovery.batches.map { case (groupSuites, degree) =>
-                                val ordered = groupSuites.sortBy(_._1).map { case (n, sel) => (SuiteName(n), sel) }
-                                TestBatchTask(dt.project, ordered, degree)
+                              discovery.batches.map { group =>
+                                val ordered = group.suites.sortBy(_._1).map { case (n, sel) => (SuiteName(n), sel) }
+                                TestBatchTask(dt.project, ordered, group.parallelism, group.mode)
                               }
-                            val batchedNames: Set[String] = discovery.batches.flatMap(_._1.map(_._1)).toSet
+                            val batchedNames: Set[String] = discovery.batches.flatMap(_.suites.map(_._1)).toSet
                             // Suite-by-suite for the rest. With a suite-parallelism bound, a project's suites form that many round-robin chains, alphabetically
                             // ordered — surefire's usual class order, which schema-bootstrapping setups rely on. At bound 1 all suites run through one warm fork
                             // sequentially.
