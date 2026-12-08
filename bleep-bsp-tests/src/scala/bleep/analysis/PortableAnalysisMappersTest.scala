@@ -279,4 +279,106 @@ class PortableAnalysisMappersTest extends AnyFunSuite with Matchers {
       mapped.toString.replace('\\', '/') shouldBe "${BASE}/.bleep/builds/normal/.bloop/myproject/jvm3/classes"
     }
   }
+
+  // ── Resolver-independent Coursier normalization ────────────────────────
+
+  test("Coursier jar paths normalize to resolver-independent ${LIB}/maven/... IDs across mirrors") {
+    withTempBuildDir("mirror-norm") { buildDir =>
+      val coursierCache = PortableAnalysisMappers.coursierCacheDir
+      val centralJar = coursierCache.resolve("https/repo1.maven.org/maven2/org/example/foo/1.0/foo-1.0.jar")
+      val reposiliteJar = coursierCache.resolve("https/repos.example.com/maven-all/org/example/foo/1.0/foo-1.0.jar")
+      val internalHttpJar = coursierCache.resolve("http/ci@mirror.internal:8080/releases/org/example/foo/1.0/foo-1.0.jar")
+      val artifactoryJar = coursierCache.resolve("https/jfrog.example.com/artifactory/libs-release/org/example/foo/1.0/foo-1.0.jar")
+      val nexusJar = coursierCache.resolve("https/nexus.example.com/repository/maven-public/org/example/foo/1.0/foo-1.0.jar")
+
+      val expected = "${LIB}/maven/org/example/foo/1.0/foo-1.0.jar"
+      PlainVirtualFile(centralJar, buildDir).id() shouldBe expected
+      PlainVirtualFile(reposiliteJar, buildDir).id() shouldBe expected
+      PlainVirtualFile(internalHttpJar, buildDir).id() shouldBe expected
+      PlainVirtualFile(artifactoryJar, buildDir).id() shouldBe expected
+      PlainVirtualFile(nexusJar, buildDir).id() shouldBe expected
+
+      val writeMapper = PortableAnalysisMappers.writeMapper(buildDir)
+      writeMapper.mapClasspathEntry(centralJar).toString.replace('\\', '/') shouldBe expected
+      writeMapper.mapClasspathEntry(internalHttpJar).toString.replace('\\', '/') shouldBe expected
+    }
+  }
+
+  test("readMapper and fileConverter resolve canonical ${LIB}/maven/... back to local mirror paths") {
+    withTempBuildDir("mirror-roundtrip-a") { buildDirA =>
+      withTempBuildDir("mirror-roundtrip-b") { buildDirB =>
+        val coursierCache = PortableAnalysisMappers.coursierCacheDir
+        val jarA = coursierCache.resolve("https/repo1.maven.org/maven2/org/example/bar/2.0/bar-2.0.jar")
+        val jarB = coursierCache.resolve("http/ci@mirror.internal:8080/maven-all/org/example/bar/2.0/bar-2.0.jar")
+
+        val writeMapper = PortableAnalysisMappers.writeMapper(buildDirA)
+        val written = writeMapper.mapClasspathEntry(jarA)
+        written.toString.replace('\\', '/') shouldBe "${LIB}/maven/org/example/bar/2.0/bar-2.0.jar"
+
+        val localLibsB = PortableAnalysisMappers.collectLocalLibPaths(List(jarB), Nil)
+        val readMapperB = PortableAnalysisMappers.readMapper(buildDirB, None, localLibsB)
+        readMapperB.mapClasspathEntry(written) shouldBe jarB
+
+        val fcB = PortableAnalysisMappers.fileConverter(buildDirB, localLibsB)
+        fcB.toPath(xsbti.VirtualFileRef.of("${LIB}/maven/org/example/bar/2.0/bar-2.0.jar")) shouldBe jarB
+        // Legacy pre-normalized binary refs also resolve via localLibsB
+        fcB.toPath(xsbti.VirtualFileRef.of("${LIB}/https/repo1.maven.org/maven2/org/example/bar/2.0/bar-2.0.jar")) shouldBe jarB
+      }
+    }
+  }
+
+  test("multi-path -Xplugin and '='-delimited compiler options round-trip across build dirs and mirrors") {
+    withTempBuildDir("multi-opt-a") { buildDirA =>
+      withTempBuildDir("multi-opt-b") { buildDirB =>
+        val coursierCache = PortableAnalysisMappers.coursierCacheDir
+        val plugin1A = coursierCache.resolve("https/repo1.maven.org/maven2/org/example/p1/1.0/p1-1.0.jar")
+        val plugin2A = coursierCache.resolve("https/repo1.maven.org/maven2/org/example/p2/1.0/p2-1.0.jar")
+        val plugin1B = coursierCache.resolve("http/mirror.internal/maven-all/org/example/p1/1.0/p1-1.0.jar")
+        val plugin2B = coursierCache.resolve("http/mirror.internal/maven-all/org/example/p2/1.0/p2-1.0.jar")
+
+        val pluginOptA = s"-Xplugin:$plugin1A:$plugin2A"
+        val macroOptA = s"-Xmacro-settings:root=${buildDirA.resolve("sub")}"
+
+        val writeMapperA = PortableAnalysisMappers.writeMapper(buildDirA)
+        val writtenPlugin = writeMapperA.mapScalacOption(pluginOptA)
+        val writtenMacro = writeMapperA.mapScalacOption(macroOptA)
+
+        writtenPlugin shouldBe "-Xplugin:${LIB}/maven/org/example/p1/1.0/p1-1.0.jar:${LIB}/maven/org/example/p2/1.0/p2-1.0.jar"
+        writtenMacro shouldBe "-Xmacro-settings:root=${BASE}/sub"
+
+        val localLibsB = PortableAnalysisMappers.collectLocalLibPaths(Nil, List(s"-Xplugin:$plugin1B:$plugin2B"))
+        val readMapperB = PortableAnalysisMappers.readMapper(buildDirB, None, localLibsB)
+
+        readMapperB.mapScalacOption(writtenPlugin) shouldBe s"-Xplugin:$plugin1B:$plugin2B"
+        readMapperB.mapScalacOption(writtenMacro) shouldBe s"-Xmacro-settings:root=${buildDirB.resolve("sub")}"
+      }
+    }
+  }
+
+  test("canonicalizeClasspathHash keeps outputDir first and sorts remaining entries by canonical virtual ID") {
+    withTempBuildDir("cp-order") { buildDir =>
+      val coursierCache = PortableAnalysisMappers.coursierCacheDir
+      val outDir = buildDir.resolve(".bleep/builds/normal/.bloop/b/classes")
+      val depClasses = buildDir.resolve(".bleep/builds/normal/.bloop/a/classes")
+      val libJar = coursierCache.resolve("https/repo1.maven.org/maven2/org/example/z/1.0/z-1.0.jar")
+
+      val unordered = Array(
+        xsbti.compile.FileHash.of(libJar, 1),
+        xsbti.compile.FileHash.of(outDir, 2),
+        xsbti.compile.FileHash.of(depClasses, 3)
+      )
+      val miniOptions = xsbti.compile.MiniOptions.of(unordered, Array.empty, Array.empty)
+      val miniSetup = xsbti.compile.MiniSetup.of(
+        sbt.internal.inc.CompileOutput(outDir),
+        miniOptions,
+        "3.9.0",
+        xsbti.compile.CompileOrder.Mixed,
+        true,
+        Array.empty
+      )
+
+      val canonical = PortableAnalysisMappers.canonicalizeClasspathHash(miniSetup, buildDir, Some(outDir))
+      canonical.options.classpathHash.map(_.file()).toList shouldBe List(outDir, depClasses, libJar)
+    }
+  }
 }

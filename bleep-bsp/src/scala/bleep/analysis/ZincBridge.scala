@@ -125,10 +125,15 @@ object ZincBridge {
     * `file` and `analysisFile` differ on the write path, which serialises to a temp file and renames; the mappers must still be built from the real
     * destination, since they relativise against its build directory.
     */
-  private def analysisStore(file: Path, analysisFile: Path): xsbti.compile.AnalysisStore =
+  private def analysisStore(
+      file: Path,
+      analysisFile: Path,
+      outputDir: Option[Path],
+      localLibPaths: Map[String, Path]
+  ): xsbti.compile.AnalysisStore =
     sbt.internal.inc.consistent.ConsistentFileAnalysisStore.binary(
       file.toFile,
-      analysisMappers(analysisFile),
+      analysisMappers(analysisFile, outputDir, localLibPaths),
       reproducible = true,
       parallelism = AnalysisIoParallelism
     )
@@ -143,13 +148,20 @@ object ZincBridge {
     * Paths not under any known root are stored absolute (assumed same-machine). This handles both cross-machine portability (remote cache) and backward
     * compatibility (old analysis files without markers load fine).
     */
-  private[analysis] def analysisMappers(analysisFile: Path): xsbti.compile.analysis.ReadWriteMappers = {
+  private[analysis] def analysisMappers(analysisFile: Path): xsbti.compile.analysis.ReadWriteMappers =
+    analysisMappers(analysisFile, None, Map.empty)
+
+  private[analysis] def analysisMappers(
+      analysisFile: Path,
+      outputDir: Option[Path],
+      localLibPaths: Map[String, Path]
+  ): xsbti.compile.analysis.ReadWriteMappers = {
     val buildDir = inferBuildDir(analysisFile)
     buildDir match {
       case Some(bd) =>
         debug(s"[ZincBridge] Using portable mappers for $analysisFile (buildDir=$bd)")
         new xsbti.compile.analysis.ReadWriteMappers(
-          PortableAnalysisMappers.readMapper(bd),
+          PortableAnalysisMappers.readMapper(bd, outputDir, localLibPaths),
           PortableAnalysisMappers.writeMapper(bd)
         )
       case None =>
@@ -626,7 +638,11 @@ object ZincBridge {
     val logger = new BleepLogger(diagnosticListener)
     val reporter = new BleepReporter(diagnosticListener, config.buildDir)
 
-    val previousResult = loadPreviousResult(analysisFile)
+    val localLibPaths = PortableAnalysisMappers.collectLocalLibPaths(
+      config.classpath,
+      language.scalaOptions ++ language.javaOptions
+    )
+    val previousResult = loadPreviousResult(analysisFile, Some(config.outputDir), localLibPaths)
     val hasPrevAnalysis = previousResult.analysis().isPresent
     debug(s"[ZincBridge] ${config.name}: ${sources.length} sources, hasPreviousAnalysis=$hasPrevAnalysis, outputDir=${config.outputDir}")
 
@@ -1165,8 +1181,13 @@ object ZincBridge {
     val outputDir = config.outputDir
     // Include output directory in classpath for incremental Java compilation.
     // When javac recompiles a subset of files, it needs to find already-compiled
-    // classes from the same project (e.g., TestProtocol.class when compiling ForkedTestRunner.java)
-    val classpathVf = (outputDir +: config.classpath).map(p => PlainVirtualFile(p, config.buildDir): VirtualFile).toArray
+    // classes from the same project (e.g., TestProtocol.class when compiling ForkedTestRunner.java).
+    // Sort dependency entries by canonical virtual ID so classpath order is independent of checkout path or resolver URL.
+    val outputVf: VirtualFile = PlainVirtualFile(outputDir, config.buildDir)
+    val depClasspathVf: Seq[VirtualFile] = config.classpath
+      .map(p => PlainVirtualFile(p, config.buildDir))
+      .sortBy(_.id())
+    val classpathVf: Array[VirtualFile] = (outputVf +: depClasspathVf).toArray
 
     val scalacOptions = language.scalaOptions.toArray
     val javacOptions = language.javaOptions.toArray
@@ -1181,7 +1202,7 @@ object ZincBridge {
           case Some(cached) => Some(classDir -> cached)
           case None         =>
             try {
-              val store = analysisStore(analysisFile, analysisFile)
+              val store = analysisStore(analysisFile, analysisFile, None, Map.empty)
               store.get().toScala.map { contents =>
                 // The interned instance, not the freshly deserialized one: `put` shares structure
                 // with what other workspaces already loaded, and the original becomes garbage here.
@@ -1324,7 +1345,11 @@ object ZincBridge {
         }
       }
     }
-    val fileConverter = PortableAnalysisMappers.fileConverter(config.buildDir)
+    val localLibPaths = PortableAnalysisMappers.collectLocalLibPaths(
+      config.classpath,
+      language.scalaOptions ++ language.javaOptions
+    )
+    val fileConverter = PortableAnalysisMappers.fileConverter(config.buildDir, localLibPaths)
     val externalHooks = new DefaultExternalHooks(
       Optional.of[ExternalHooks.Lookup](cycleGuard),
       Optional.of[ClassFileManager](new TastyReaper(fileConverter))
@@ -1418,14 +1443,18 @@ object ZincBridge {
     }
   }
 
-  private def loadPreviousResult(analysisFile: Path): PreviousResult = {
+  private def loadPreviousResult(
+      analysisFile: Path,
+      outputDir: Option[Path],
+      localLibPaths: Map[String, Path]
+  ): PreviousResult = {
     debug(s"[ZincBridge] Looking for analysis at: $analysisFile, exists=${Files.exists(analysisFile)}")
     if (Files.exists(analysisFile) && !isReadableGzip(analysisFile)) {
       debug(s"[ZincBridge] Analysis file is not a readable GZIP stream at all — treating as corrupt without calling into the store")
       PreviousResult.of(Optional.empty(), Optional.empty())
     } else if (Files.exists(analysisFile)) {
       try {
-        val store = analysisStore(analysisFile, analysisFile)
+        val store = analysisStore(analysisFile, analysisFile, outputDir, localLibPaths)
         val contents = store.get()
         if (contents.isPresent) {
           val analysis = contents.get().getAnalysis.asInstanceOf[sbt.internal.inc.Analysis]
@@ -1483,7 +1512,7 @@ object ZincBridge {
         val sample = cpHashes.take(3).map(fh => s"${fh.file}:${fh.hash}").mkString(", ")
         debug(s"[ZincBridge] Saving with classpath hashes: $sample")
       }
-      val store = analysisStore(tempFile, analysisFile)
+      val store = analysisStore(tempFile, analysisFile, None, Map.empty)
       store.set(AnalysisContents.create(analysis, setup))
       Files.move(tempFile, analysisFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
       // Update the cache so dependents see the fresh analysis. The interned instance is discarded
@@ -2288,27 +2317,253 @@ private[analysis] object PortableAnalysisMappers {
   def isMarkerPrefixed(id: String): Boolean =
     allMarkers.exists(m => id.startsWith(m))
 
-  /** Create a MappedFileConverter with our root paths. Zinc uses this to create ALL VirtualFileRefs with marker-prefixed IDs. */
-  def fileConverter(buildDir: Path): sbt.internal.inc.MappedFileConverter =
-    sbt.internal.inc.MappedFileConverter(
+  private val SingleSegmentRepoPrefixes: Set[String] = Set(
+    "maven2",
+    "maven",
+    "maven-all",
+    "private",
+    "releases",
+    "snapshots",
+    "repo",
+    "public",
+    "central",
+    "maven-public",
+    "maven-releases",
+    "maven-snapshots"
+  )
+
+  /** Normalize a Coursier-cache-relative path so artifacts fetched from different resolver URLs or credentials (e.g. public HTTPS vs in-cluster HTTP, or Maven
+    * Central vs a proxy aggregate) share one canonical identifier.
+    */
+  private[analysis] def normalizeCoursierRelPath(rel: String): String =
+    if (rel.startsWith("maven/")) rel
+    else {
+      val parts = rel.split('/')
+      if (parts.length >= 3 && (parts(0) == "http" || parts(0) == "https")) {
+        val rest = parts.drop(2) // drop scheme and [user@]host[:port]
+        val coords =
+          if (rest.length > 5 && rest(0) == "service" && rest(1) == "local" && rest(2) == "repositories" && rest(4) == "content")
+            rest.drop(5)
+          else if (rest.length > 3 && rest(0) == "content" && (rest(1) == "repositories" || rest(1) == "groups"))
+            rest.drop(3)
+          else if (rest.length > 2 && (rest(0) == "repository" || rest(0) == "artifactory" || rest(0) == "scalasbt"))
+            rest.drop(2)
+          else if (rest.length > 1 && SingleSegmentRepoPrefixes.contains(rest(0)))
+            rest.drop(1)
+          else rest
+        "maven/" + coords.mkString("/")
+      } else rel
+    }
+
+  private[analysis] def normalizeLibMarkerId(id: String): String =
+    if (id.startsWith(s"$LibMarker/")) s"$LibMarker/${normalizeCoursierRelPath(id.stripPrefix(s"$LibMarker/"))}"
+    else id
+
+  private def isOptionLeftBoundary(s: String, idx: Int): Boolean =
+    idx == 0 || {
+      val c = s.charAt(idx - 1)
+      c == ':' || c == '=' || c == ',' || c == ';'
+    }
+
+  private def isOptionRightBoundary(s: String, end: Int): Boolean =
+    end == s.length || {
+      val c = s.charAt(end)
+      c == '/' || c == '\\' || c == ':' || c == ',' || c == ';'
+    }
+
+  private def isPathTokenTerminator(c: Char): Boolean =
+    c == ':' || c == ',' || c == ';' || c == '=' || c == ' ' || c == '\t'
+
+  private def replaceBounded(s: String, from: String, to: String): String =
+    if (from.isEmpty || !s.contains(from)) s
+    else {
+      val sb = new java.lang.StringBuilder(s.length)
+      var i = 0
+      while (i < s.length) {
+        val idx = s.indexOf(from, i)
+        if (idx < 0) {
+          sb.append(s.substring(i))
+          i = s.length
+        } else {
+          val end = idx + from.length
+          if (isOptionLeftBoundary(s, idx) && isOptionRightBoundary(s, end)) {
+            sb.append(s.substring(i, idx))
+            sb.append(to)
+            i = end
+          } else {
+            sb.append(s.substring(i, idx + 1))
+            i = idx + 1
+          }
+        }
+      }
+      sb.toString
+    }
+
+  /** Normalize slashes inside any `${MARKER}/...` tokens in an option string so Windows and Unix analyses agree. */
+  private def normalizeMarkerSlashesInOption(s: String): String = {
+    var result = s
+    allMarkers.foreach { marker =>
+      val needle = s"$marker\\"
+      if (result.contains(needle)) {
+        val sb = new java.lang.StringBuilder(result.length)
+        var i = 0
+        while (i < result.length) {
+          val idx = result.indexOf(needle, i)
+          if (idx < 0) {
+            sb.append(result.substring(i))
+            i = result.length
+          } else {
+            sb.append(result.substring(i, idx))
+            var end = idx + marker.length
+            while (end < result.length && !isPathTokenTerminator(result.charAt(end))) end += 1
+            sb.append(result.substring(idx, end).replace('\\', '/'))
+            i = end
+          }
+        }
+        result = sb.toString
+      }
+    }
+    result
+  }
+
+  /** Normalize any `${LIB}/http(s)/...` path tokens inside a compiler option string. */
+  private def normalizeLibTokensInOption(s: String): String = {
+    val needle = s"$LibMarker/"
+    if (!s.contains(needle)) s
+    else {
+      val sb = new java.lang.StringBuilder(s.length)
+      var i = 0
+      while (i < s.length) {
+        val idx = s.indexOf(needle, i)
+        if (idx < 0) {
+          sb.append(s.substring(i))
+          i = s.length
+        } else {
+          sb.append(s.substring(i, idx))
+          var end = idx + needle.length
+          while (end < s.length && !isPathTokenTerminator(s.charAt(end))) end += 1
+          sb.append(normalizeLibMarkerId(s.substring(idx, end)))
+          i = end
+        }
+      }
+      sb.toString
+    }
+  }
+
+  /** Replace `${LIB}/...` tokens inside a compiler option using `localLibPaths` when known. */
+  private def resolveLibTokensInOption(s: String, localLibPaths: Map[String, Path]): String = {
+    val normalized = normalizeLibTokensInOption(s)
+    val needle = s"$LibMarker/"
+    if (localLibPaths.isEmpty || !normalized.contains(needle)) normalized
+    else {
+      val sb = new java.lang.StringBuilder(normalized.length)
+      var i = 0
+      while (i < normalized.length) {
+        val idx = normalized.indexOf(needle, i)
+        if (idx < 0) {
+          sb.append(normalized.substring(i))
+          i = normalized.length
+        } else {
+          sb.append(normalized.substring(i, idx))
+          var end = idx + needle.length
+          while (end < normalized.length && !isPathTokenTerminator(normalized.charAt(end))) end += 1
+          val token = normalized.substring(idx, end)
+          sb.append(localLibPaths.get(token).map(_.toString).getOrElse(token))
+          i = end
+        }
+      }
+      sb.toString
+    }
+  }
+
+  /** Collect a map from canonical `${LIB}/maven/...` IDs to local Coursier cache paths from the active classpath and compiler options. */
+  private[analysis] def collectLocalLibPaths(paths: Iterable[Path], options: Iterable[String]): Map[String, Path] = {
+    val builder = Map.newBuilder[String, Path]
+    def addPath(p: Path): Unit = {
+      val abs = p.toAbsolutePath.normalize()
+      if (abs.startsWith(coursierCacheDir)) {
+        val rel = coursierCacheDir.relativize(abs).toString.replace('\\', '/')
+        if (rel.nonEmpty) {
+          builder += (s"$LibMarker/${normalizeCoursierRelPath(rel)}" -> abs)
+        }
+      }
+    }
+    paths.foreach(addPath)
+    val rootStr = coursierCacheDir.toString
+    if (rootStr.nonEmpty) {
+      options.foreach { opt =>
+        var i = 0
+        while (i < opt.length) {
+          val idx = opt.indexOf(rootStr, i)
+          if (idx < 0) i = opt.length
+          else {
+            val endRoot = idx + rootStr.length
+            if (isOptionLeftBoundary(opt, idx) && isOptionRightBoundary(opt, endRoot)) {
+              var end = endRoot
+              while (end < opt.length && !isPathTokenTerminator(opt.charAt(end))) end += 1
+              try addPath(Path.of(opt.substring(idx, end)))
+              catch { case _: java.nio.file.InvalidPathException => () }
+              i = end
+            } else {
+              i = idx + 1
+            }
+          }
+        }
+      }
+    }
+    builder.result()
+  }
+
+  /** Create a FileConverter with our root paths and resolver-independent Coursier jar resolution. */
+  def fileConverter(buildDir: Path): xsbti.FileConverter =
+    fileConverter(buildDir, Map.empty)
+
+  def fileConverter(buildDir: Path, localLibPaths: Map[String, Path]): xsbti.FileConverter = {
+    val bd = buildDir.toAbsolutePath.normalize()
+    val delegate = sbt.internal.inc.MappedFileConverter(
       Map(
-        "BASE" -> buildDir.toAbsolutePath.normalize(),
+        "BASE" -> bd,
         "LIB" -> coursierCacheDir,
         "JDK" -> jdkDir,
         "IVY" -> ivyLocalDir
       ),
       true // allowMachinePath — paths not under any root stay absolute
     )
+    new xsbti.FileConverter {
+      override def toPath(ref: xsbti.VirtualFileRef): Path = ref match {
+        case pbf: xsbti.PathBasedFile => pbf.toPath()
+        case _                        =>
+          val canonical = normalizeLibMarkerId(ref.id())
+          localLibPaths.getOrElse(canonical, delegate.toPath(ref))
+      }
+
+      override def toVirtualFile(path: Path): xsbti.VirtualFile = {
+        val abs = path.toAbsolutePath.normalize()
+        if (abs.startsWith(coursierCacheDir)) PlainVirtualFile(abs, bd)
+        else delegate.toVirtualFile(path)
+      }
+
+      override def toVirtualFile(ref: xsbti.VirtualFileRef): xsbti.VirtualFile = ref match {
+        case vf: xsbti.VirtualFile => vf
+        case _                     =>
+          val canonical = normalizeLibMarkerId(ref.id())
+          localLibPaths.get(canonical) match {
+            case Some(localPath) => PlainVirtualFile(localPath, bd)
+            case None            => delegate.toVirtualFile(ref)
+          }
+      }
+    }
+  }
 
   /** Relativize an absolute path using marker prefixes. Unknown roots stay absolute. */
-  private def relativizePath(p: Path, buildDir: Path): Path = {
+  private[analysis] def relativizePath(p: Path, buildDir: Path): Path = {
     val abs = p.toAbsolutePath.normalize()
     if (abs.startsWith(buildDir)) {
       val rel = buildDir.relativize(abs).toString.replace('\\', '/')
       if (rel.isEmpty) Path.of(BaseMarker) else Path.of(s"$BaseMarker/$rel")
     } else if (abs.startsWith(coursierCacheDir)) {
       val rel = coursierCacheDir.relativize(abs).toString.replace('\\', '/')
-      if (rel.isEmpty) Path.of(LibMarker) else Path.of(s"$LibMarker/$rel")
+      if (rel.isEmpty) Path.of(LibMarker) else Path.of(s"$LibMarker/${normalizeCoursierRelPath(rel)}")
     } else if (abs.startsWith(jdkDir)) {
       val rel = jdkDir.relativize(abs).toString.replace('\\', '/')
       if (rel.isEmpty) Path.of(JdkMarker) else Path.of(s"$JdkMarker/$rel")
@@ -2321,12 +2576,17 @@ private[analysis] object PortableAnalysisMappers {
   }
 
   /** Absolutize a marker-prefixed path to a local absolute path. Non-marker paths returned as-is. */
-  private[analysis] def absolutizePath(p: Path, buildDir: Path): Path = {
+  private[analysis] def absolutizePath(p: Path, buildDir: Path): Path =
+    absolutizePath(p, buildDir, Map.empty)
+
+  private[analysis] def absolutizePath(p: Path, buildDir: Path, localLibPaths: Map[String, Path]): Path = {
     val str = p.toString.replace('\\', '/')
     if (str.startsWith(s"$BaseMarker/")) buildDir.resolve(str.stripPrefix(s"$BaseMarker/"))
     else if (str == BaseMarker) buildDir
-    else if (str.startsWith(s"$LibMarker/")) coursierCacheDir.resolve(str.stripPrefix(s"$LibMarker/"))
-    else if (str == LibMarker) coursierCacheDir
+    else if (str.startsWith(s"$LibMarker/")) {
+      val canonical = normalizeLibMarkerId(str)
+      localLibPaths.getOrElse(canonical, coursierCacheDir.resolve(str.stripPrefix(s"$LibMarker/")))
+    } else if (str == LibMarker) coursierCacheDir
     else if (str.startsWith(s"$JdkMarker/")) jdkDir.resolve(str.stripPrefix(s"$JdkMarker/"))
     else if (str == JdkMarker) jdkDir
     else if (str.startsWith(s"$IvyMarker/")) ivyLocalDir.resolve(str.stripPrefix(s"$IvyMarker/"))
@@ -2334,58 +2594,102 @@ private[analysis] object PortableAnalysisMappers {
     else p // Absolute path from same machine or unknown root — pass through
   }
 
-  /** `-sourceroot <path>` (two array tokens: flag, then its argument) and `-sourceroot:<path>` / `-targetroot:<path>` (one token, colon-joined, the semanticdb
-    * plugin's own syntax) both embed an absolute path directly into a scalac/javac option — unlike every path-typed field above, which goes through
-    * [[relativizePath]]/[[absolutizePath]], these were passed through as plain strings (`mapScalacOption`/`mapJavacOption` were identity). Zinc's `MiniSetup`
-    * equivalence check compares scalac options verbatim, so a workspace-A-baked absolute `-sourceroot` argument never matches workspace B's,
-    * `equivCompileSetup` fails, and Zinc discards the *entire* previous analysis for that project — not a targeted invalidation, a wholesale one — forcing a
-    * real full recompile regardless of whether anything the project actually depends on changed. This is why a remote-cache pull into a different absolute path
-    * than where it was pushed from defeats Zinc's own incremental compiler the moment any upstream project needs a genuine recompile.
-    *
-    * `mapOptionString`/`unmapOptionString` apply the same marker substitution to the colon-value or the whole token, whichever shape matches; a token that is
-    * not an absolute path (almost every other scalac/javac flag) is left untouched, since blindly resolving a non-path string to `cwd`-relative would corrupt
-    * it.
+  /** Relativize known root paths inside compiler options (e.g. `-sourceroot <buildDir>`, `-sourceroot:<buildDir>`, `-Xplugin:<jar1>:<jar2>`, `-Dkey=<path>`).
     */
-  private val colonValueOption = raw"^(-[A-Za-z][\w-]*:)(.+)$$".r
-
-  private def isAbsolutePath(s: String): Boolean =
-    try Path.of(s).isAbsolute
-    catch { case _: java.nio.file.InvalidPathException => false }
-
-  private def mapOptionString(s: String, buildDir: Path): String =
-    s match {
-      case colonValueOption(prefix, value) if isAbsolutePath(value) =>
-        prefix + relativizePath(Path.of(value), buildDir).toString.replace('\\', '/')
-      case _ if isAbsolutePath(s) =>
-        relativizePath(Path.of(s), buildDir).toString.replace('\\', '/')
-      case _ => s
+  private[analysis] def mapOptionString(option: String, buildDir: Path): String = {
+    val roots = List(
+      (buildDir.toString, BaseMarker),
+      (coursierCacheDir.toString, LibMarker),
+      (jdkDir.toString, JdkMarker),
+      (ivyLocalDir.toString, IvyMarker)
+    ).distinctBy(_._1).sortBy(-_._1.length)
+    val markerized = roots.foldLeft(option) { case (acc, (root, marker)) =>
+      replaceBounded(acc, root, marker)
     }
+    normalizeLibTokensInOption(normalizeMarkerSlashesInOption(markerized))
+  }
 
-  private def isMarkerValue(s: String): Boolean =
-    allMarkers.exists(m => s == m || s.startsWith(m + "/"))
-
-  private def unmapOptionString(s: String, buildDir: Path): String =
-    s match {
-      case colonValueOption(prefix, value) if isMarkerValue(value) =>
-        prefix + absolutizePath(Path.of(value), buildDir).toString
-      case _ if isMarkerValue(s) =>
-        absolutizePath(Path.of(s), buildDir).toString
-      case _ => s
+  /** Rebase marker-prefixed paths inside compiler options back to local roots, resolving canonical `${LIB}/maven/...` tokens via `localLibPaths`. */
+  private[analysis] def unmapOptionString(option: String, buildDir: Path, localLibPaths: Map[String, Path]): String = {
+    val resolvedLibs = resolveLibTokensInOption(option, localLibPaths)
+    val markers = List(
+      (BaseMarker, buildDir.toString),
+      (LibMarker, coursierCacheDir.toString),
+      (JdkMarker, jdkDir.toString),
+      (IvyMarker, ivyLocalDir.toString)
+    )
+    val rebased = markers.foldLeft(resolvedLibs) { case (acc, (marker, root)) =>
+      replaceBounded(acc, marker, root)
     }
+    if (java.io.File.separatorChar == '\\') {
+      // Restore platform path separator for any marker-substituted segments on Windows.
+      val roots = List(buildDir.toString, coursierCacheDir.toString, jdkDir.toString, ivyLocalDir.toString).filter(_.nonEmpty)
+      roots.foldLeft(rebased) { (acc, root) =>
+        val needle = root + "/"
+        if (!acc.contains(needle)) acc
+        else {
+          val sb = new java.lang.StringBuilder(acc.length)
+          var i = 0
+          while (i < acc.length) {
+            val idx = acc.indexOf(needle, i)
+            if (idx < 0) {
+              sb.append(acc.substring(i))
+              i = acc.length
+            } else {
+              sb.append(acc.substring(i, idx))
+              var end = idx + root.length
+              while (end < acc.length && !isPathTokenTerminator(acc.charAt(end))) end += 1
+              sb.append(acc.substring(idx, end).replace('/', '\\'))
+              i = end
+            }
+          }
+          sb.toString
+        }
+      }
+    } else rebased
+  }
+
+  /** Canonicalize `classpathHash` order (`outputDir` first, remaining entries sorted by canonical virtual ID) so analyses written from any checkout path or
+    * mirror URL match the current canonical classpath order.
+    */
+  private[analysis] def canonicalizeClasspathHash(
+      miniSetup: xsbti.compile.MiniSetup,
+      buildDir: Path,
+      outputDir: Option[Path]
+  ): xsbti.compile.MiniSetup = {
+    val cpHash = miniSetup.options.classpathHash
+    if (cpHash.length <= 1) miniSetup
+    else {
+      val normalizedOut = outputDir.map(_.toAbsolutePath.normalize())
+      val (outEntries, restEntries) = normalizedOut match {
+        case Some(out) => cpHash.partition(fh => fh.file().toAbsolutePath.normalize() == out)
+        case None      => (Array(cpHash.head), cpHash.tail)
+      }
+      val sortedRest = restEntries.sortBy(fh => PlainVirtualFile(fh.file(), buildDir).id())
+      val ordered = outEntries ++ sortedRest
+      if (java.util.Arrays.equals(ordered.asInstanceOf[Array[AnyRef]], cpHash.asInstanceOf[Array[AnyRef]])) miniSetup
+      else miniSetup.withOptions(miniSetup.options.withClasspathHash(ordered))
+    }
+  }
+
+  private def normalizeBinaryRef(binaryFile: xsbti.VirtualFileRef): xsbti.VirtualFileRef = {
+    val id = binaryFile.id()
+    val norm = normalizeLibMarkerId(id)
+    if (norm == id) binaryFile else xsbti.VirtualFileRef.of(norm)
+  }
 
   def writeMapper(buildDir: Path): xsbti.compile.analysis.WriteMapper = {
     val bd = buildDir.toAbsolutePath.normalize()
     new xsbti.compile.analysis.WriteMapper {
-      // VirtualFileRef: identity — all VFRs already have marker-prefixed IDs via MappedFileConverter (sbt 2 approach)
+      // VirtualFileRef: normalize any Coursier binary refs to resolver-independent `${LIB}/maven/...` IDs.
       override def mapSourceFile(sourceFile: xsbti.VirtualFileRef): xsbti.VirtualFileRef = sourceFile
-      override def mapBinaryFile(binaryFile: xsbti.VirtualFileRef): xsbti.VirtualFileRef = binaryFile
+      override def mapBinaryFile(binaryFile: xsbti.VirtualFileRef): xsbti.VirtualFileRef = normalizeBinaryRef(binaryFile)
       override def mapProductFile(productFile: xsbti.VirtualFileRef): xsbti.VirtualFileRef = productFile
       // Path: relativize to marker form
       override def mapOutputDir(outputDir: Path): Path = relativizePath(outputDir, bd)
       override def mapSourceDir(sourceDir: Path): Path = relativizePath(sourceDir, bd)
       override def mapClasspathEntry(classpathEntry: Path): Path = relativizePath(classpathEntry, bd)
-      // javac/scalac options: most are not paths at all (left untouched); the few that embed one (-sourceroot, semanticdb's -sourceroot:/-targetroot:)
-      // get the same marker treatment as every other path field above — see mapOptionString.
+      // javac/scalac options: relativize known roots and normalize Coursier library tokens
       override def mapJavacOption(javacOption: String): String = mapOptionString(javacOption, bd)
       override def mapScalacOption(scalacOption: String): String = mapOptionString(scalacOption, bd)
       override def mapProductStamp(file: xsbti.VirtualFileRef, productStamp: xsbti.compile.analysis.Stamp): xsbti.compile.analysis.Stamp = productStamp
@@ -2395,24 +2699,32 @@ private[analysis] object PortableAnalysisMappers {
     }
   }
 
-  def readMapper(buildDir: Path): xsbti.compile.analysis.ReadMapper = {
+  def readMapper(buildDir: Path): xsbti.compile.analysis.ReadMapper =
+    readMapper(buildDir, None, Map.empty)
+
+  def readMapper(
+      buildDir: Path,
+      outputDir: Option[Path],
+      localLibPaths: Map[String, Path]
+  ): xsbti.compile.analysis.ReadMapper = {
     val bd = buildDir.toAbsolutePath.normalize()
     new xsbti.compile.analysis.ReadMapper {
-      // VirtualFileRef: identity — IDs stay as markers. MappedFileConverter.toPath() resolves them.
+      // VirtualFileRef: normalize legacy `${LIB}/http(s)/...` binary IDs to canonical `${LIB}/maven/...`.
       override def mapSourceFile(sourceFile: xsbti.VirtualFileRef): xsbti.VirtualFileRef = sourceFile
-      override def mapBinaryFile(binaryFile: xsbti.VirtualFileRef): xsbti.VirtualFileRef = binaryFile
+      override def mapBinaryFile(binaryFile: xsbti.VirtualFileRef): xsbti.VirtualFileRef = normalizeBinaryRef(binaryFile)
       override def mapProductFile(productFile: xsbti.VirtualFileRef): xsbti.VirtualFileRef = productFile
-      // Path: rebase markers to local absolute paths
-      override def mapOutputDir(outputDir: Path): Path = absolutizePath(outputDir, bd)
-      override def mapSourceDir(sourceDir: Path): Path = absolutizePath(sourceDir, bd)
-      override def mapClasspathEntry(classpathEntry: Path): Path = absolutizePath(classpathEntry, bd)
-      // See writeMapper's mapScalacOption/mapJavacOption: the reverse of mapOptionString, rebasing a marker-prefixed option value to this workspace.
-      override def mapJavacOption(javacOption: String): String = unmapOptionString(javacOption, bd)
-      override def mapScalacOption(scalacOption: String): String = unmapOptionString(scalacOption, bd)
+      // Path: rebase markers to local absolute paths (resolving canonical `${LIB}/maven/...` via localLibPaths)
+      override def mapOutputDir(outputDir: Path): Path = absolutizePath(outputDir, bd, localLibPaths)
+      override def mapSourceDir(sourceDir: Path): Path = absolutizePath(sourceDir, bd, localLibPaths)
+      override def mapClasspathEntry(classpathEntry: Path): Path = absolutizePath(classpathEntry, bd, localLibPaths)
+      // Compiler options: rebase marker-prefixed paths to local roots
+      override def mapJavacOption(javacOption: String): String = unmapOptionString(javacOption, bd, localLibPaths)
+      override def mapScalacOption(scalacOption: String): String = unmapOptionString(scalacOption, bd, localLibPaths)
       override def mapProductStamp(file: xsbti.VirtualFileRef, productStamp: xsbti.compile.analysis.Stamp): xsbti.compile.analysis.Stamp = productStamp
       override def mapSourceStamp(file: xsbti.VirtualFileRef, sourceStamp: xsbti.compile.analysis.Stamp): xsbti.compile.analysis.Stamp = sourceStamp
       override def mapBinaryStamp(file: xsbti.VirtualFileRef, binaryStamp: xsbti.compile.analysis.Stamp): xsbti.compile.analysis.Stamp = binaryStamp
-      override def mapMiniSetup(miniSetup: xsbti.compile.MiniSetup): xsbti.compile.MiniSetup = miniSetup
+      override def mapMiniSetup(miniSetup: xsbti.compile.MiniSetup): xsbti.compile.MiniSetup =
+        canonicalizeClasspathHash(miniSetup, bd, outputDir)
     }
   }
 }
@@ -2470,7 +2782,7 @@ private[bleep] object PlainVirtualFile {
       if (abs.startsWith(bd))
         s"$BaseMarker/${bd.relativize(abs).toString.replace('\\', '/')}"
       else if (abs.startsWith(coursierCacheDir))
-        s"$LibMarker/${coursierCacheDir.relativize(abs).toString.replace('\\', '/')}"
+        s"$LibMarker/${PortableAnalysisMappers.normalizeCoursierRelPath(coursierCacheDir.relativize(abs).toString.replace('\\', '/'))}"
       else if (abs.startsWith(jdkDir))
         s"$JdkMarker/${jdkDir.relativize(abs).toString.replace('\\', '/')}"
       else if (abs.startsWith(ivyLocalDir))
