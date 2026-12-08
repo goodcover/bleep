@@ -127,12 +127,11 @@ object ZincBridge {
   private def analysisStore(
       file: Path,
       analysisFile: Path,
-      outputDir: Option[Path],
       localLibPaths: Map[String, Path]
   ): xsbti.compile.AnalysisStore =
     sbt.internal.inc.consistent.ConsistentFileAnalysisStore.binary(
       file.toFile,
-      analysisMappers(analysisFile, outputDir, localLibPaths),
+      analysisMappers(analysisFile, localLibPaths),
       reproducible = true,
       parallelism = AnalysisIoParallelism
     )
@@ -148,11 +147,10 @@ object ZincBridge {
     * compatibility (old analysis files without markers load fine).
     */
   private[analysis] def analysisMappers(analysisFile: Path): xsbti.compile.analysis.ReadWriteMappers =
-    analysisMappers(analysisFile, None, Map.empty)
+    analysisMappers(analysisFile, Map.empty)
 
   private[analysis] def analysisMappers(
       analysisFile: Path,
-      outputDir: Option[Path],
       localLibPaths: Map[String, Path]
   ): xsbti.compile.analysis.ReadWriteMappers = {
     val buildDir = inferBuildDir(analysisFile)
@@ -160,7 +158,7 @@ object ZincBridge {
       case Some(bd) =>
         debug(s"[ZincBridge] Using portable mappers for $analysisFile (buildDir=$bd)")
         new xsbti.compile.analysis.ReadWriteMappers(
-          PortableAnalysisMappers.readMapper(bd, outputDir, localLibPaths),
+          PortableAnalysisMappers.readMapper(bd, localLibPaths),
           PortableAnalysisMappers.writeMapper(bd)
         )
       case None =>
@@ -617,7 +615,7 @@ object ZincBridge {
       config.classpath,
       language.scalaOptions ++ language.javaOptions
     )
-    val previousResult = loadPreviousResult(analysisFile, Some(config.outputDir), localLibPaths)
+    val previousResult = loadPreviousResult(analysisFile, localLibPaths)
     val hasPrevAnalysis = previousResult.analysis().isPresent
     debug(s"[ZincBridge] ${config.name}: ${sources.length} sources, hasPreviousAnalysis=$hasPrevAnalysis, outputDir=${config.outputDir}")
 
@@ -1146,12 +1144,8 @@ object ZincBridge {
     // Include output directory in classpath for incremental Java compilation.
     // When javac recompiles a subset of files, it needs to find already-compiled
     // classes from the same project (e.g., TestProtocol.class when compiling ForkedTestRunner.java).
-    // Sort dependency entries by canonical virtual ID so classpath order is independent of checkout path or resolver URL.
-    val outputVf: VirtualFile = PlainVirtualFile(outputDir, config.buildDir)
-    val depClasspathVf: Seq[VirtualFile] = config.classpath
-      .map(p => PlainVirtualFile(p, config.buildDir))
-      .sortBy(_.id())
-    val classpathVf: Array[VirtualFile] = (outputVf +: depClasspathVf).toArray
+    // Preserve the caller's classpath order: callers may intentionally prepend shadowing entries (e.g. dev classes or newer stdlib versions).
+    val classpathVf = (outputDir +: config.classpath).map(p => PlainVirtualFile(p, config.buildDir): VirtualFile).toArray
 
     val scalacOptions = language.scalaOptions.toArray
     val javacOptions = language.javaOptions.toArray
@@ -1166,7 +1160,7 @@ object ZincBridge {
           case Some(cached) => Some(classDir -> cached)
           case None         =>
             try {
-              val store = analysisStore(analysisFile, analysisFile, None, Map.empty)
+              val store = analysisStore(analysisFile, analysisFile, Map.empty)
               store.get().toScala.map { contents =>
                 // The interned instance, not the freshly deserialized one: `put` shares structure
                 // with what other workspaces already loaded, and the original becomes garbage here.
@@ -1409,7 +1403,6 @@ object ZincBridge {
 
   private def loadPreviousResult(
       analysisFile: Path,
-      outputDir: Option[Path],
       localLibPaths: Map[String, Path]
   ): PreviousResult = {
     debug(s"[ZincBridge] Looking for analysis at: $analysisFile, exists=${Files.exists(analysisFile)}")
@@ -1418,7 +1411,7 @@ object ZincBridge {
       PreviousResult.of(Optional.empty(), Optional.empty())
     } else if (Files.exists(analysisFile)) {
       try {
-        val store = analysisStore(analysisFile, analysisFile, outputDir, localLibPaths)
+        val store = analysisStore(analysisFile, analysisFile, localLibPaths)
         val contents = store.get()
         if (contents.isPresent) {
           val analysis = contents.get().getAnalysis.asInstanceOf[sbt.internal.inc.Analysis]
@@ -1476,7 +1469,7 @@ object ZincBridge {
         val sample = cpHashes.take(3).map(fh => s"${fh.file}:${fh.hash}").mkString(", ")
         debug(s"[ZincBridge] Saving with classpath hashes: $sample")
       }
-      val store = analysisStore(tempFile, analysisFile, None, Map.empty)
+      val store = analysisStore(tempFile, analysisFile, Map.empty)
       store.set(AnalysisContents.create(analysis, setup))
       Files.move(tempFile, analysisFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
       // Update the cache so dependents see the fresh analysis. The interned instance is discarded
@@ -2275,43 +2268,9 @@ private[analysis] object PortableAnalysisMappers {
   def isMarkerPrefixed(id: String): Boolean =
     allMarkers.exists(m => id.startsWith(m))
 
-  private val SingleSegmentRepoPrefixes: Set[String] = Set(
-    "maven2",
-    "maven",
-    "maven-all",
-    "private",
-    "releases",
-    "snapshots",
-    "repo",
-    "public",
-    "central",
-    "maven-public",
-    "maven-releases",
-    "maven-snapshots"
-  )
-
-  /** Normalize a Coursier-cache-relative path so artifacts fetched from different resolver URLs or credentials (e.g. public HTTPS vs in-cluster HTTP, or Maven
-    * Central vs a proxy aggregate) share one canonical identifier.
-    */
+  /** Normalize a Coursier-cache-relative path so artifacts fetched from different resolver URLs or credentials share one canonical identifier. */
   private[analysis] def normalizeCoursierRelPath(rel: String): String =
-    if (rel.startsWith("maven/")) rel
-    else {
-      val parts = rel.split('/')
-      if (parts.length >= 3 && (parts(0) == "http" || parts(0) == "https")) {
-        val rest = parts.drop(2) // drop scheme and [user@]host[:port]
-        val coords =
-          if (rest.length > 5 && rest(0) == "service" && rest(1) == "local" && rest(2) == "repositories" && rest(4) == "content")
-            rest.drop(5)
-          else if (rest.length > 3 && rest(0) == "content" && (rest(1) == "repositories" || rest(1) == "groups"))
-            rest.drop(3)
-          else if (rest.length > 2 && (rest(0) == "repository" || rest(0) == "artifactory" || rest(0) == "scalasbt"))
-            rest.drop(2)
-          else if (rest.length > 1 && SingleSegmentRepoPrefixes.contains(rest(0)))
-            rest.drop(1)
-          else rest
-        "maven/" + coords.mkString("/")
-      } else rel
-    }
+    PortablePaths.normalizeCoursierRelPath(rel)
 
   private[analysis] def normalizeLibMarkerId(id: String): String =
     if (id.startsWith(s"$LibMarker/")) s"$LibMarker/${normalizeCoursierRelPath(id.stripPrefix(s"$LibMarker/"))}"
@@ -2607,29 +2566,6 @@ private[analysis] object PortableAnalysisMappers {
     } else rebased
   }
 
-  /** Canonicalize `classpathHash` order (`outputDir` first, remaining entries sorted by canonical virtual ID) so analyses written from any checkout path or
-    * mirror URL match the current canonical classpath order.
-    */
-  private[analysis] def canonicalizeClasspathHash(
-      miniSetup: xsbti.compile.MiniSetup,
-      buildDir: Path,
-      outputDir: Option[Path]
-  ): xsbti.compile.MiniSetup = {
-    val cpHash = miniSetup.options.classpathHash
-    if (cpHash.length <= 1) miniSetup
-    else {
-      val normalizedOut = outputDir.map(_.toAbsolutePath.normalize())
-      val (outEntries, restEntries) = normalizedOut match {
-        case Some(out) => cpHash.partition(fh => fh.file().toAbsolutePath.normalize() == out)
-        case None      => (Array(cpHash.head), cpHash.tail)
-      }
-      val sortedRest = restEntries.sortBy(fh => PlainVirtualFile(fh.file(), buildDir).id())
-      val ordered = outEntries ++ sortedRest
-      if (java.util.Arrays.equals(ordered.asInstanceOf[Array[AnyRef]], cpHash.asInstanceOf[Array[AnyRef]])) miniSetup
-      else miniSetup.withOptions(miniSetup.options.withClasspathHash(ordered))
-    }
-  }
-
   private def normalizeBinaryRef(binaryFile: xsbti.VirtualFileRef): xsbti.VirtualFileRef = {
     val id = binaryFile.id()
     val norm = normalizeLibMarkerId(id)
@@ -2658,11 +2594,10 @@ private[analysis] object PortableAnalysisMappers {
   }
 
   def readMapper(buildDir: Path): xsbti.compile.analysis.ReadMapper =
-    readMapper(buildDir, None, Map.empty)
+    readMapper(buildDir, Map.empty)
 
   def readMapper(
       buildDir: Path,
-      outputDir: Option[Path],
       localLibPaths: Map[String, Path]
   ): xsbti.compile.analysis.ReadMapper = {
     val bd = buildDir.toAbsolutePath.normalize()
@@ -2681,8 +2616,7 @@ private[analysis] object PortableAnalysisMappers {
       override def mapProductStamp(file: xsbti.VirtualFileRef, productStamp: xsbti.compile.analysis.Stamp): xsbti.compile.analysis.Stamp = productStamp
       override def mapSourceStamp(file: xsbti.VirtualFileRef, sourceStamp: xsbti.compile.analysis.Stamp): xsbti.compile.analysis.Stamp = sourceStamp
       override def mapBinaryStamp(file: xsbti.VirtualFileRef, binaryStamp: xsbti.compile.analysis.Stamp): xsbti.compile.analysis.Stamp = binaryStamp
-      override def mapMiniSetup(miniSetup: xsbti.compile.MiniSetup): xsbti.compile.MiniSetup =
-        canonicalizeClasspathHash(miniSetup, bd, outputDir)
+      override def mapMiniSetup(miniSetup: xsbti.compile.MiniSetup): xsbti.compile.MiniSetup = miniSetup
     }
   }
 }
