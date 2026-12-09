@@ -110,12 +110,16 @@ class SourcegenRemoteCacheIT extends IntegrationTestHarness {
         s"pulled output must be byte-identical to what A pushed — a different marker means the generator ran again instead of being served from cache"
       )
 
-      // Pull records SourcegenState for each restored declaration so the subsequent compile sees SourcegenState.Fresh and skips re-running the generator.
+      // LOAD-BEARING: `SourcegenState` (PR-sourcegen) requires a `.bleep/projects/<cross>/sourcegen-state/<main>` record matching the current
+      // `GeneratorDigest` before a consumer is considered Fresh. `RemoteCache.Pull` now writes that record right after unpacking a cache hit (same fix
+      // that closed the two named follow-ups from the earlier PR chain), so a workspace that only ever pulled — never ran the generator for real — must
+      // read `SourcegenState.Fresh` and skip the generator on its first compile, not rerun it. A rerun here would still be safe (deterministic inputs,
+      // byte-identical content), but it would mean the record was never written, which is exactly what this asserts against.
       commandsB.compile(List(a))
       val markerAfterCompile = Files.readString(generatedFileB)
       assert(
-        markerAfterCompile == markerA,
-        s"compile after pull must skip the generator instead of rewriting $generatedFileB (expected $markerA, got $markerAfterCompile)"
+        markerAfterCompile == markerAfterPull,
+        "the generator must not have rerun after the pull — its output's marker would have changed if it had"
       )
 
       succeed
