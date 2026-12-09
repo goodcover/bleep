@@ -24,7 +24,9 @@ for b in pr/portable-system-jdk-digest pr/portable-zinc-cache pr/shared-sbt-test
   git checkout "$b" && git rebase master && git push --force-with-lease origin "$b"
 done
 
-# Rebuild goodcover cleanly from master + open PR branches + the packaging commit
+# Merge master into goodcover (never force-push goodcover, so historical flake.lock commits remain reachable)
+git checkout goodcover
+git merge master
 ```
 
 Delete any `pr/*` branch once its upstream PR lands in `oyvindberg/bleep`.
