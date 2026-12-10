@@ -232,7 +232,7 @@ object ZincBridge {
   ): Option[ProjectCompileSuccess] = {
     val analysisDir = config.analysisDir.getOrElse(config.outputDir.resolve(".zinc"))
     val analysisFile = analysisDir.resolve("analysis.zip")
-    checkNoopFromDirs(analysisFile, config.sources, dependencyAnalyses, language, ecjVersion, config.determinants, config.buildDir).toOption
+    checkNoopFromDirs(analysisFile, config.sources, dependencyAnalyses, config.classpath, language, ecjVersion, config.determinants, config.buildDir).toOption
   }
 
   /** Compile a Scala/Java project using Zinc.
@@ -311,6 +311,7 @@ object ZincBridge {
   private def loadAndValidateManifest(
       analysisFile: Path,
       dependencyAnalyses: Map[Path, Path],
+      classpath: Seq[Path],
       language: ProjectLanguage.ScalaJava,
       ecjVersion: Option[String],
       determinants: OutputDeterminants,
@@ -357,6 +358,25 @@ object ZincBridge {
       }
     }
 
+    // External classpath entries (resolved dependency jars — not another project's own output dir, see NoopManifestStore.regenerateFromLocal's doc
+    // comment). This is the ONE check in this whole shared validation that notices a project's own `dependencies:` changing — adding, removing or
+    // swapping a coordinate touches no source file and no dependent project's analysis, so without this every other check here would still agree
+    // "nothing changed" and the fast path would keep serving classfiles compiled against a classpath this project no longer declares.
+    val externalClasspath = classpath.filter(Files.isRegularFile(_))
+    if (externalClasspath.size != manifest.classpathStats.size)
+      return Left(s"classpath entry count changed (${manifest.classpathStats.size} -> ${externalClasspath.size})")
+    val cpIter = externalClasspath.iterator
+    while (cpIter.hasNext) {
+      val entry = cpIter.next()
+      manifest.classpathStats.get(entry) match {
+        case None           => return Left(s"new classpath entry not in manifest: $entry")
+        case Some(expected) =>
+          val stat = statFile(entry)
+          if (stat.ctimeNanos != expected.ctimeNanos || stat.mtimeNanos != expected.mtimeNanos || stat.size != expected.size)
+            return Left(s"classpath entry changed: $entry")
+      }
+    }
+
     // Output validation: verify that output directories haven't changed.
     // Directory mtime changes when files are added/deleted/renamed (POSIX guarantee).
     // This catches: bleep clean, manual rm, individual class file deletion, external tools.
@@ -372,10 +392,10 @@ object ZincBridge {
           return Left(s"output dir gone: $dir")
         }
         val stat = statFile(dir)
-        if (stat.ctimeMillis != expected.ctimeMillis || stat.mtimeMillis != expected.mtimeMillis) {
+        if (stat.ctimeNanos != expected.ctimeNanos || stat.mtimeNanos != expected.mtimeNanos) {
           noopManifestCache.remove(analysisFile)
           return Left(
-            s"output dir stat changed: $dir (ctime ${expected.ctimeMillis}->${stat.ctimeMillis}, mtime ${expected.mtimeMillis}->${stat.mtimeMillis})"
+            s"output dir stat changed: $dir (ctime ${expected.ctimeNanos}->${stat.ctimeNanos}, mtime ${expected.mtimeNanos}->${stat.mtimeNanos})"
           )
         }
       }
@@ -401,12 +421,13 @@ object ZincBridge {
       analysisFile: Path,
       sourceDirs: Set[Path],
       dependencyAnalyses: Map[Path, Path],
+      classpath: Seq[Path],
       language: ProjectLanguage.ScalaJava,
       ecjVersion: Option[String],
       determinants: OutputDeterminants,
       buildDir: Path
   ): Either[String, ProjectCompileSuccess] = {
-    val manifest = loadAndValidateManifest(analysisFile, dependencyAnalyses, language, ecjVersion, determinants, buildDir) match {
+    val manifest = loadAndValidateManifest(analysisFile, dependencyAnalyses, classpath, language, ecjVersion, determinants, buildDir) match {
       case Right(m)     => m
       case Left(reason) => return Left(reason)
     }
@@ -448,8 +469,8 @@ object ZincBridge {
       val (dir, expected) = dirIter.next()
       if (!Files.isDirectory(dir)) return Left(s"source dir gone: $dir")
       val stat = statFile(dir)
-      if (stat.ctimeMillis != expected.ctimeMillis || stat.mtimeMillis != expected.mtimeMillis)
-        return Left(s"source dir stat changed: $dir (ctime ${expected.ctimeMillis}->${stat.ctimeMillis}, mtime ${expected.mtimeMillis}->${stat.mtimeMillis})")
+      if (stat.ctimeNanos != expected.ctimeNanos || stat.mtimeNanos != expected.mtimeNanos)
+        return Left(s"source dir stat changed: $dir (ctime ${expected.ctimeNanos}->${stat.ctimeNanos}, mtime ${expected.mtimeNanos}->${stat.mtimeNanos})")
     }
 
     // Check per-source file stats (from manifest's recorded paths — no directory walk)
@@ -459,7 +480,7 @@ object ZincBridge {
       if (!Files.exists(path)) return Left(s"source gone: $path")
       val stat = statFile(path)
       if (stat.size != expected.size) return Left(s"source size changed: $path (${expected.size} -> ${stat.size})")
-      if (stat.ctimeMillis != expected.ctimeMillis || stat.mtimeMillis != expected.mtimeMillis)
+      if (stat.ctimeNanos != expected.ctimeNanos || stat.mtimeNanos != expected.mtimeNanos)
         if (!contentUnchanged(path, expected)) return Left(s"source content changed: $path")
     }
 
@@ -479,12 +500,13 @@ object ZincBridge {
       analysisFile: Path,
       sources: Array[VirtualFile],
       dependencyAnalyses: Map[Path, Path],
+      classpath: Seq[Path],
       language: ProjectLanguage.ScalaJava,
       ecjVersion: Option[String],
       determinants: OutputDeterminants,
       buildDir: Path
   ): Either[String, ProjectCompileSuccess] = {
-    val manifest = loadAndValidateManifest(analysisFile, dependencyAnalyses, language, ecjVersion, determinants, buildDir) match {
+    val manifest = loadAndValidateManifest(analysisFile, dependencyAnalyses, classpath, language, ecjVersion, determinants, buildDir) match {
       case Right(m)     => m
       case Left(reason) => return Left(reason)
     }
@@ -506,7 +528,7 @@ object ZincBridge {
         case Some(expected) =>
           val stat = statFile(path)
           if (stat.size != expected.size) return Left(s"source size changed: $path (${expected.size} -> ${stat.size})")
-          if (stat.ctimeMillis != expected.ctimeMillis || stat.mtimeMillis != expected.mtimeMillis)
+          if (stat.ctimeNanos != expected.ctimeNanos || stat.mtimeNanos != expected.mtimeNanos)
             // Timestamps moved but the size did not. A checkout, a formatter or a generator
             // re-emitting identical bytes lands here, and zinc would go on to hash the content and
             // find nothing to do. Hash it now instead: one file read against a full invalidation.
@@ -538,6 +560,7 @@ object ZincBridge {
       sourceDirs: Set[Path],
       sources: Array[VirtualFile],
       dependencyAnalyses: Map[Path, Path],
+      classpath: Seq[Path],
       language: ProjectLanguage.ScalaJava,
       ecjVersion: Option[String],
       determinants: OutputDeterminants,
@@ -559,6 +582,7 @@ object ZincBridge {
       sourceDirs,
       sourcePaths,
       dependencyAnalyses,
+      classpath,
       language,
       ecjVersion,
       determinants,
@@ -592,7 +616,7 @@ object ZincBridge {
     // project on noop builds by using unix:ctime as a reliable change detector.
     // Why the fast path declined, kept so it can be compared against zinc's own verdict below.
     val noopDeclinedBecause: String =
-      checkNoopManifest(analysisFile, sources, dependencyAnalyses, language, ecjVersion, config.determinants, config.buildDir) match {
+      checkNoopManifest(analysisFile, sources, dependencyAnalyses, config.classpath, language, ecjVersion, config.determinants, config.buildDir) match {
         case Right(cachedResult) =>
           diagnosticListener.onCompilationReason(config.name, CompilationReason.UpToDate)
           return cachedResult
@@ -745,7 +769,18 @@ object ZincBridge {
 
       val classFiles = collectClassFiles(config.outputDir)
       val success = ProjectCompileSuccess(config.outputDir, classFiles, Some(analysisFile))
-      saveNoopManifest(analysisFile, config.sources, sources, dependencyAnalyses, language, ecjVersion, config.determinants, success, config.buildDir)
+      saveNoopManifest(
+        analysisFile,
+        config.sources,
+        sources,
+        dependencyAnalyses,
+        config.classpath,
+        language,
+        ecjVersion,
+        config.determinants,
+        success,
+        config.buildDir
+      )
       success
     } catch {
       case e: xsbti.CompileFailed =>
