@@ -63,6 +63,7 @@ object TarGz {
       Files.createDirectories(tmpDir)
       val gzIn = new GZIPInputStream(new ByteArrayInputStream(archive))
       val headerBuf = new Array[Byte](512)
+      val copyBuf = new Array[Byte](8192)
 
       var done = false
       // Set by a preceding PAX extended header ('x') entry; consumed by the regular entry that follows it. PAX is how
@@ -95,19 +96,18 @@ object TarGz {
         } else {
           val typeFlag = headerBuf(156)
           val size = extractOctal(headerBuf, 124, 12)
-          // A corrupted size field could otherwise demand an absurd or negative allocation; nothing legitimate ever exceeds the archive's own
-          // total length, so that's a cheap, always-safe upper bound to reject against before ever allocating.
-          if (size < 0 || size > archive.length)
+          // Note: `size` is the uncompressed entry size while `archive.length` is the gzip-compressed payload length, so a legitimate compressible entry
+          // (e.g. a Zinc analysis file or generated source) routinely has `size > archive.length`. Instead of rejecting against `archive.length` or
+          // pre-allocating `new Array[Byte](size.toInt)` (which could OOM on a corrupted header), we stream entries in fixed-size chunks via `copyExact`.
+          if (size < 0)
             throw new java.io.IOException(s"corrupt tar stream: implausible entry size $size")
 
           if (typeFlag == 'x'.toByte) {
-            val data = new Array[Byte](size.toInt)
-            val dataRead = readFully(gzIn, data)
-            if (dataRead < data.length)
-              throw new java.io.IOException(s"corrupt or truncated tar stream: PAX header declared ${data.length} byte(s), got only $dataRead")
+            val paxOut = new ByteArrayOutputStream()
+            copyExact(gzIn, size, paxOut, copyBuf, "PAX header")
             val padding = (512 - (size % 512).toInt) % 512
             if (padding > 0) gzIn.skipNBytes(padding)
-            paxPath = parsePaxRecords(data).get("path")
+            paxPath = parsePaxRecords(paxOut.toByteArray).get("path")
           } else {
             val namePart = extractString(headerBuf, 0, 100)
             val prefix = extractString(headerBuf, 345, 155)
@@ -115,19 +115,16 @@ object TarGz {
             val name = paxPath.getOrElse(ustarName)
             paxPath = None
 
-            if (name.nonEmpty && size >= 0) {
-              val content = new Array[Byte](size.toInt)
-              val contentRead = readFully(gzIn, content)
-              if (contentRead < content.length)
-                throw new java.io.IOException(s"corrupt or truncated tar stream: entry '$name' declared ${content.length} byte(s), got only $contentRead")
+            if (name.nonEmpty) {
+              val targetFile = entryPath(tmpDir, name)
+              Files.createDirectories(targetFile.getParent)
+              scala.util.Using.resource(Files.newOutputStream(targetFile)) { out =>
+                copyExact(gzIn, size, out, copyBuf, s"entry '$name'")
+              }
 
               // Skip padding to 512-byte boundary
               val padding = (512 - (size % 512).toInt) % 512
               if (padding > 0) gzIn.skipNBytes(padding)
-
-              val targetFile = entryPath(tmpDir, name)
-              Files.createDirectories(targetFile.getParent)
-              Files.write(targetFile, content): Unit
             }
           }
         }
@@ -306,6 +303,20 @@ object TarGz {
       total += n
     }
     total
+  }
+
+  private def copyExact(in: java.io.InputStream, expected: Long, out: java.io.OutputStream, buf: Array[Byte], what: String): Unit = {
+    var remaining = expected
+    var total = 0L
+    while (remaining > 0L) {
+      val toRead = math.min(remaining, buf.length.toLong).toInt
+      val n = in.read(buf, 0, toRead)
+      if (n < 0)
+        throw new java.io.IOException(s"corrupt or truncated tar stream: $what declared $expected byte(s), got only $total")
+      out.write(buf, 0, n)
+      total += n
+      remaining -= n
+    }
   }
 
   private implicit class ArrayIndexOfOps(val arr: Array[Byte]) extends AnyVal {
